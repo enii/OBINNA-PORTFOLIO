@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>Fit Fight</title>
+  <meta name="description" content="Fit Fight: pick your fit, step into the Lot and throw hands with whoever's online. A browser game by Obinna Oti.">
+  <link rel="canonical" href="https://obinnaoti.com/fitfight/">
+  <meta property="og:url" content="https://obinnaoti.com/fitfight/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fit Fight">
+  <meta property="og:description" content="Pick your fit, step into the Lot and throw hands with whoever's online.">
+  <meta name="theme-color" content="#2f8fe6">
+  <link rel="icon" href="../assets/images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+  <link rel="preload" href="../assets/fonts/TomatoGrotesk-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fighter.glb" as="fetch" crossorigin>
+  <link rel="modulepreload" href="../assets/js/vendor/three/three.module.min.js">
+  <link rel="stylesheet" href="fitfight.css">
+</head>
+<!-- ═══════════ FIT FIGHT ═══════════
+     The game draws into #game. js/main.js runs it: the lobby (#lobby), then the HUD (#hud).
+     The world is js/world.js, the fighters js/fighter.js, online play js/net.js. -->
+<body>
+  <canvas id="game" aria-label="Fit Fight"></canvas>
+
+  <div id="loading" class="loading" role="status">
+    <div class="logo"><span>FIT</span><span>FIGHT</span></div>
+    <div class="bar"><span id="loadBar"></span></div>
+    <p>Loading the Lot…</p>
+  </div>
+
+  <section id="lobby" class="lobby" hidden>
+    <div class="panel">
+      <h1 class="logo"><span>FIT</span> <span>FIGHT</span></h1>
+      <p class="tagline">Pick your fit. Step into the Lot. Throw hands with whoever's online.</p>
+      <label class="label" for="name">Your name</label>
+      <input id="name" class="input" maxlength="18" autocomplete="off" autocapitalize="words" spellcheck="false">
+      <div class="label row"><span>Your fit</span><strong id="fitName"></strong></div>
+      <div id="fits" class="fits" role="radiogroup" aria-label="Your fit"></div>
+      <button id="play" class="play" type="button">Play</button>
+      <p class="keyline desk">WASD move · Space jump · Click punch · Right-click kick · Drag to look</p>
+      <p class="credit">Fighter and Ashluxe Racing set by Obinna Oti, made in CLO3D.</p>
+    </div>
+  </section>
+
+  <div id="hud" class="hud" hidden>
+    <header class="top">
+      <a class="brand" href="../" title="Back to obinnaoti.com"><span>FIT</span> <span>FIGHT</span></a>
+      <span id="online" class="online" data-state="connecting"><i aria-hidden="true"></i><span id="onlineText">Connecting…</span></span>
+      <div class="tools">
+        <button id="menu" class="icon" type="button" aria-label="Controls and fit" title="Controls and fit (H)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        </button>
+        <button id="sound" class="icon" type="button" aria-label="Mute sound" title="Sound">
+          <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+        <button id="full" class="icon" type="button" aria-label="Full screen" title="Full screen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="me">
+      <div class="me__top"><span id="hpName" class="me__name"></span><span class="me__kos">KOs <b id="kos">0</b></span></div>
+      <div class="hpbar"><span id="hpFill" data-level="ok"></span></div>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <div id="koBanner" class="kobanner" hidden></div>
+    <p id="hint" class="hint desk">WASD move · Shift walk · Space jump · Click or J punch · Right-click or K kick · E wave · F flex · Drag to look</p>
+    <p class="hint touchonly" id="hintTouch">Left thumb moves · drag right side to look</p>
+
+    <div class="touch" aria-hidden="true">
+      <div id="stick" class="stick"><span id="knob"></span></div>
+      <div class="btns">
+        <button type="button" class="b b--kick" data-act="kick">Kick</button>
+        <button type="button" class="b b--punch" data-act="punch">Punch</button>
+        <button type="button" class="b b--flex" data-act="flex">Flex</button>
+        <button type="button" class="b b--jump" data-act="jump">Jump</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="help" class="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="panel">
+      <h2 id="helpTitle" class="logo small">How to fight</h2>
+      <dl class="keys">
+        <dt>Move</dt><dd>WASD or arrows · left thumb</dd>
+        <dt>Walk</dt><dd>Hold Shift</dd>
+        <dt>Jump</dt><dd>Space</dd>
+        <dt>Punch</dt><dd>Click or J · punch twice for a one-two</dd>
+        <dt>Kick</dt><dd>Right-click or K · slower, hits harder</dd>
+        <dt>Wave / Flex</dt><dd>E / F · show off the fit</dd>
+        <dt>Look</dt><dd>Drag · scroll to zoom</dd>
+      </dl>
+      <p class="small-print">Run up the red quarter pipe and the kickers to launch. The long wooden ramp gets you onto the containers. Sparring bots only fight back if you hit them. Three KOs and you're a problem.</p>
+      <div class="label row"><span>Change fit</span><strong id="fitName2"></strong></div>
+      <div id="fits2" class="fits" role="radiogroup" aria-label="Change fit"></div>
+      <button id="helpClose" class="play" type="button">Back to the Lot</button>
+    </div>
+  </section>
+
+  <noscript><p class="noscript">Fit Fight needs JavaScript.</p></noscript>
+  <script src="vendor/peerjs.min.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

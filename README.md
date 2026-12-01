@@ -250,6 +250,33 @@ Every book with pages can be downloaded as a PDF: the **download** button in the
 
 Body copy is short placeholder text written for each project. The intro line is from your Frame 3. The contact email (top right and in the footer) is otimarvelous@gmail.com. Edit all of these in `index.html`.
 
+## Fit Fight (the game, at `/fitfight/`)
+
+**Fit Fight** is a browser game that lives at **https://obinnaoti.com/fitfight/**. Players pick a name and a fit, step into the Lot (a sunny plaza with a boxing ring in the middle) and fight whoever else is online. Nothing on the portfolio links to it yet; add a link wherever you'd like it.
+
+- **The look:** flat toon shading with cool lavender shadows, ink outlines on everything (drawn from the scene's depth and surface angles), a gradient sky, palms, bunting, checker flags and paint splats. The world is made in code, so it loads fast: the Ring in the middle with the FIT FIGHT arch behind it, a skate yard to the east (red quarter pipe, kickers, a funbox, rails), a container yard to the west with a long ramp onto the containers and a crane, the checker bank in the south-west, and a terrace to the north with your Ashluxe RACER and SPIKES graphics on billboards.
+- **The fighter** is your CLO3D character (`FIRST_GAME_CHARACTER.fbx`): the avatar in the Ashluxe Racing jacket and trousers, with every print (RACER, RACER BACK, SPIKES, SPIKE, SPEEDY). The FBX has no skeleton, so the build tool gives it one (21 bones, including the fingers so it can make fists) and works out how the body and each pattern piece move with it. It's about 38,000 triangles and 2.2 MB.
+- **Fits:** six colourways of the set, chosen in the lobby or from the menu: Racer Navy, Sun Yellow, Bone, Ice Blue, Blackout and Moss. They're the `FITS` list at the top of `fitfight/js/fighter.js` (`main` is the jacket and trousers, `trim` the cuffs, collar and hem). Add or change one there.
+- **Controls:** WASD or the arrow keys to move (hold Shift to walk), Space to jump, click or J to punch (twice for a one-two), right-click or K to kick, E to wave, F to flex, drag to look around and scroll to zoom. On phones, the left thumb moves, the right side of the screen looks around, and there are Punch, Kick, Jump and Flex buttons.
+- **Fighting:** a punch takes 9 health, a kick 16 (and knocks harder). At zero you're knocked out, and you're back on your feet at a spawn point 3 seconds later. The HUD counts your KOs. Three sparring bots wander the Lot so there's always someone to hit; they only fight back if you hit them first, and now and then they spar with each other.
+- **Online:** players find each other through the free PeerJS signalling server, then their browsers talk directly (WebRTC). The first player in becomes the room's host and passes everyone's moves along; if they leave, someone else takes over within a few seconds. A room holds 12, and a full room sends the next player to a new one. Hits are judged in the attacker's game and applied in the victim's, which ignores any that come from someone who isn't standing next to them. The pill at the top shows how many are online. If the signalling server can't be reached, you play solo with the bots.
+
+**Where things are:** `fitfight/index.html` (the page), `fitfight/fitfight.css`, and in `fitfight/js/`: `main.js` (the lobby, the loop, the HUD), `world.js` (the Lot), `fighter.js` (fits, animation), `actors.js` (movement, hits, bots), `physics.js`, `render.js` (toon shading, outlines, sky), `net.js` (online), `controls.js`, `sfx.js` (sounds, made in the browser). The fighter is `fitfight/assets/fighter.glb`.
+
+**A new or updated character:** export from CLO3D as FBX (avatar and garment together, the avatar in its default standing pose), then:
+
+```bash
+cd tools/fitfight && npm install && cd ../..
+```
+
+```bash
+python3 tools/fitfight/build_fighter.py path/to/your-character.fbx fitfight/assets/fighter.glb
+```
+
+That needs Python 3 with `numpy` and `Pillow`. It takes about 20 seconds. The tool expects one avatar mesh called `Mesh_0` (CLO's name for it); the garment's pattern pieces and prints can be anything.
+
+**Limits worth knowing:** the free PeerJS server has no uptime promise, so if lots of people play it's worth running your own (it's one small Node program, `peer`, on any host), then changing `options()` in `net.js` to point at it. Some strict networks (offices, some mobile carriers) block direct connections; PeerJS's default settings include its public relay servers, which help with some of those, and anyone who still can't connect plays solo. The bots are only in your own game: other players don't see them.
+
 ## Fonts
 
 All text on the site, including the Studio, is set upright in Tomato Grotesk, from the files in `assets/fonts/`:
@@ -290,3 +317,5 @@ The empty `.nojekyll` file tells GitHub to serve the files exactly as they are. 
 ## Credits
 
 Page turning uses [StPageFlip](https://github.com/Nodlik/StPageFlip) v2.0.7 (MIT), vendored in `assets/js/vendor/`.
+
+Fit Fight uses [three.js](https://threejs.org) r170 (MIT, in `assets/js/vendor/three/`) and [PeerJS](https://peerjs.com) 1.5.5 (MIT, in `fitfight/vendor/`). The character build uses [glTF Transform](https://gltf-transform.dev) and [meshoptimizer](https://github.com/zeux/meshoptimizer).

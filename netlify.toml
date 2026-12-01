@@ -7,10 +7,12 @@
 # The Content Security Policy only lets the site run its own scripts. Images may also come from
 # blob:/data: URLs and raw.githubusercontent.com: the Studio previews and shows images from there.
 # The Studio talks to the GitHub API, and shows its preview in a frame of this same site.
+# Fit Fight (/fitfight/) finds other players through the PeerJS signalling server (0.peerjs.com);
+# the games themselves then talk directly to each other over WebRTC.
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://raw.githubusercontent.com; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://raw.githubusercontent.com; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com https://0.peerjs.com wss://0.peerjs.com; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
