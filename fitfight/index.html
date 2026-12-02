@@ -30,19 +30,77 @@
     <p>Loading the Lot…</p>
   </div>
 
+  <!-- The lobby: your fighter on the glowing pad on the terrace, at dusk. The pads beside it are for friends. -->
   <section id="lobby" class="lobby" hidden>
-    <div class="panel">
-      <h1 class="logo"><span>FIT</span> <span>FIGHT</span></h1>
-      <p class="tagline">Pick your fit. Step into the Lot. Throw hands with whoever's online.</p>
+    <nav class="lnav" aria-label="Lobby">
+      <span class="lbrand" aria-hidden="true"><span>FIT</span> <span>FIGHT</span></span>
+      <div class="tabs">
+        <button type="button" class="tab" id="tabPlay" aria-pressed="true">Play</button>
+        <button type="button" class="tab" id="tabWardrobe" aria-pressed="false">Wardrobe</button>
+        <button type="button" class="tab" id="tabHow" aria-pressed="false">How to play</button>
+      </div>
+      <div class="lnav__right">
+        <span id="lonline" class="online" data-state="connecting"><i aria-hidden="true"></i><span id="lonlineText">Connecting…</span></span>
+        <button id="lsound" class="icon" type="button" aria-label="Mute sound" title="Sound">
+          <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <button type="button" class="featured" id="featured">
+      <span class="featured__tag">Fit of the day</span>
+      <span class="featured__art" id="featuredArt" aria-hidden="true"><b>FF</b></span>
+      <span class="featured__name" id="featuredName"></span>
+      <span class="featured__cta" id="featuredCta">Wear it</span>
+    </button>
+
+    <div class="modecard">
+      <p class="modecard__eyebrow">Free-for-all · up to 12 a room</p>
+      <h1 class="modecard__title"><span>The</span> <span>Lot</span></h1>
+      <button type="button" class="modecard__row" id="modeFit">
+        <span class="modecard__dot" id="modeFitDot" aria-hidden="true"></span>
+        <span>Fit · <b id="fitName"></b></span>
+        <span class="modecard__chev" aria-hidden="true">›</span>
+      </button>
+      <button id="play" class="playbig" type="button">Play</button>
+    </div>
+
+    <div class="plate" id="plate">
+      <span class="plate__lvl" id="plateLvl" title="Your level">1</span>
+      <button type="button" class="plate__name" id="plateName" title="Change your name"></button>
+    </div>
+    <button type="button" class="invite" aria-label="Invite a friend" title="Copy a link to invite a friend">+</button>
+    <button type="button" class="invite" aria-label="Invite a friend" title="Copy a link to invite a friend">+</button>
+    <button type="button" class="invite" aria-label="Invite a friend" title="Copy a link to invite a friend">+</button>
+
+    <div class="lcorner">
+      <span class="lhint desk">Drag to turn · Enter to play</span>
+      <div class="lvl" id="lvl">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="lvl__track"/><circle cx="32" cy="32" r="26" class="lvl__ring" id="lvlRing"/></svg>
+        <span class="lvl__text"><small>LVL</small><b id="lvlNum">1</b></span>
+      </div>
+    </div>
+
+    <aside class="wardrobe" id="wardrobe" hidden aria-labelledby="wardTitle">
+      <div class="wardrobe__head">
+        <h2 id="wardTitle" class="logo small">Wardrobe</h2>
+        <button type="button" class="icon" id="wardClose" aria-label="Close the wardrobe">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
       <label class="label" for="name">Your name</label>
       <input id="name" class="input" maxlength="18" autocomplete="off" autocapitalize="words" spellcheck="false">
-      <div class="label row"><span>Your fit</span><strong id="fitName"></strong></div>
-      <div id="fits" class="fits" role="radiogroup" aria-label="Your fit"></div>
-      <button id="play" class="play" type="button">Play</button>
-      <p class="keyline desk">WASD move · Space jump · Click punch · Right-click kick · Drag to look</p>
+      <div class="label row"><span>Your fit</span><strong id="fitName3"></strong></div>
+      <div id="fits" class="fits fits--big" role="radiogroup" aria-label="Your fit"></div>
+      <div class="label">Try an emote</div>
+      <div class="emotes"><button type="button" class="chip" data-emote="wave">Wave</button><button type="button" class="chip" data-emote="flex">Flex</button></div>
       <p class="credit">Fighter and Ashluxe Racing set by Obinna Oti, made in CLO3D.</p>
-    </div>
+    </aside>
   </section>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="wipe" class="wipe" hidden aria-hidden="true"><span id="wipeWord">FIGHT!</span></div>
 
   <div id="hud" class="hud" hidden>
     <header class="top">
@@ -67,7 +125,6 @@
       <div class="hpbar"><span id="hpFill" data-level="ok"></span></div>
     </div>
 
-    <div id="toasts" class="toasts" aria-live="polite"></div>
     <div id="koBanner" class="kobanner" hidden></div>
     <p id="hint" class="hint desk">WASD move · Shift walk · Space jump · Click or J punch · Right-click or K kick · E wave · F flex · Drag to look</p>
     <p class="hint touchonly" id="hintTouch">Left thumb moves · drag right side to look</p>
@@ -98,7 +155,10 @@
       <p class="small-print">Run up the red quarter pipe and the kickers to launch. The long wooden ramp gets you onto the containers. Sparring bots only fight back if you hit them. Three KOs and you're a problem.</p>
       <div class="label row"><span>Change fit</span><strong id="fitName2"></strong></div>
       <div id="fits2" class="fits" role="radiogroup" aria-label="Change fit"></div>
-      <button id="helpClose" class="play" type="button">Back to the Lot</button>
+      <div class="helpbtns">
+        <button id="toLobby" class="play play--ghost" type="button">Lobby</button>
+        <button id="helpClose" class="play" type="button">Back to the Lot</button>
+      </div>
     </div>
   </section>
 

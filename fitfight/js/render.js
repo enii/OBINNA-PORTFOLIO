@@ -18,6 +18,18 @@ export const LOOK = {
   charLit: [1.22, 1.18, 1.12],
 };
 
+// Two times of day: dusk for the lobby, day for the fight. Sky, haze, the toon light and the sun all change.
+export const LOOKS = {
+  day: {
+    skyTop: 0x2f8fe6, skyMid: 0x7cc8f5, skyHorizon: 0xd6f1ff, fog: 0xc8e6fb,
+    shade: LOOK.shade, lit: LOOK.lit, charShade: LOOK.charShade, charLit: LOOK.charLit, sun: [-28, 46, 22],
+  },
+  dusk: {
+    skyTop: 0x241f8c, skyMid: 0x7a4bd6, skyHorizon: 0xff9f6e, fog: 0xc996c4,
+    shade: [0.5, 0.42, 0.98], lit: [1.24, 1.0, 0.78], charShade: [0.74, 0.64, 1.12], charLit: [1.32, 1.16, 0.98], sun: [-44, 32, -22],
+  },
+};
+
 // shared by every toon material, so the whole world can be re-lit at once
 export const toonUniforms = {
   uShade: { value: new THREE.Vector3(...LOOK.shade) },
@@ -100,6 +112,7 @@ export function createSun(scene, mapSize = 2048) {
   sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
   const offset = sun.position.clone();
+  sun.offset = offset;
   sun.follow = (p) => {
     // snap to shadow texels so shadows don't shimmer as the player moves
     const step = 60 / mapSize;
@@ -135,6 +148,16 @@ export function createSky(scene) {
   sky.frustumCulled = false;
   scene.add(sky);
   return sky;
+}
+
+/** re-light everything for a time of day */
+export function applyLook(L, { sky, fog, sun }) {
+  const u = sky.material.uniforms;
+  u.top.value.setHex(L.skyTop); u.mid.value.setHex(L.skyMid); u.hor.value.setHex(L.skyHorizon);
+  fog.color.setHex(L.fog);
+  toonUniforms.uShade.value.set(...L.shade); toonUniforms.uLit.value.set(...L.lit);
+  toonUniforms.uShadeC.value.set(...L.charShade); toonUniforms.uLitC.value.set(...L.charLit);
+  sun.offset.set(...L.sun);
 }
 
 /**

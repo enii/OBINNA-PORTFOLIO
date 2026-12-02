@@ -246,7 +246,9 @@ export function buildWorld(scene, assets) {
     solid(0, z, 36, SD, 0, 0, top);
   }
   const terraceTop = STEPS * SH, tz1 = TZ0 - STEPS * SD, tz2 = -L + 0.5;
-  box(36, terraceTop, tz1 - tz2, M.concrete, 0, 0, (tz1 + tz2) / 2, 0, { cast: false });
+  const terraceSand = toon({ color: 0xffffff, map: M.sand.map.clone() });
+  terraceSand.map.repeat.set(3.6, (tz1 - tz2) / 10); terraceSand.map.needsUpdate = true;
+  box(36, terraceTop, tz1 - tz2, [M.concrete, M.concrete, terraceSand, M.concrete, M.concrete, M.concrete], 0, 0, (tz1 + tz2) / 2, 0, { cast: false });
   solid(0, (tz1 + tz2) / 2, 36, tz1 - tz2, 0, 0, terraceTop);
   // side walls of the terrace
   for (const x of [-18.5, 18.5]) { box(1, terraceTop + 0.6, tz1 - tz2, M.concreteDark, x, 0, (tz1 + tz2) / 2); solid(x, (tz1 + tz2) / 2, 1, tz1 - tz2, 0, 0, terraceTop + 0.6); }
@@ -361,7 +363,7 @@ export function buildWorld(scene, assets) {
   // ---------------------------------------------------------------- props
   const treeGeo = palmGeometry();
   const palms = [[-22, -6], [-14, 12], [14, -12], [12, 26], [-12, 30], [34, 30], [36, -30], [-26, -30], [22, 36], [-40, 38],
-    [-10, -32], [12, -34], [-16, -42], [16, -42], [-44, 20], [44, -16], [0, 40], [-4, -27]];
+    [-10, -32], [14, -35], [-16, -42], [16, -42], [-44, 20], [44, -16], [0, 40], [-15, -27]];
   palms.forEach(([x, z], i) => {
     const ty = Math.abs(z) > 26 && Math.abs(x) < 18 && z < 0 ? terraceTop : 0;
     const g = new THREE.Group(); g.position.set(x, ty, z); g.rotation.y = i * 1.7; g.scale.setScalar(0.85 + (i % 4) * 0.12); root.add(g);
@@ -429,7 +431,7 @@ export function buildWorld(scene, assets) {
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.12, 12), M.white); band.position.set(x, 0.42, z); root.add(band);
   }
   // paint splats on the ground (on layer 0 so they get ink edges)
-  const splats = [[6, 12, 9, '#3d2bff', 1], [-9, -4, 7, '#3d2bff', 2], [22, 2, 10, '#3d2bff', 3], [-16, 22, 8, '#d8232f', 4], [-32, -8, 7, '#3d2bff', 5], [0, -30, 11, '#3d2bff', 6], [30, 24, 6, '#f4b63b', 7]];
+  const splats = [[6, 12, 9, '#3d2bff', 1], [-9, -4, 7, '#3d2bff', 2], [22, 2, 10, '#3d2bff', 3], [-16, 22, 8, '#d8232f', 4], [-32, -8, 7, '#3d2bff', 5], [-22, -15, 9, '#3d2bff', 6], [30, 24, 6, '#f4b63b', 7]];
   splats.forEach(([x, z, s, col, seed], i) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), toon({ map: splatTexture(col, seed), transparent: true, alphaTest: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }, { hatch: false }));
     m.rotation.x = -Math.PI / 2; m.rotation.z = i * 1.3; m.position.set(x, z < -20 && z > -40 ? terraceTop + 0.01 : 0.01, z);
@@ -471,11 +473,62 @@ export function buildWorld(scene, assets) {
     animated.push((t, dt) => { g.position.x += dt * spd; if (g.position.x > 320) g.position.x = -320; });
   }
 
+  // ---------------------------------------------------------------- the lobby stage (on the terrace)
+  // You stand on the glowing pad before a fight; the pads beside it are for friends.
+  // It faces south, so behind your fighter you see the plaza, the Ring and the FIT FIGHT arch.
+  const stage = { pos: new THREE.Vector3(7, terraceTop + 0.14, -26.2), pads: [], yaw: Math.PI, dir: -1 };
+  const glowTex = canvasTexture(256, 256, (g, w, h) => {
+    const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    gr.addColorStop(0, 'rgba(150,240,255,1)'); gr.addColorStop(0.35, 'rgba(110,210,255,0.55)'); gr.addColorStop(1, 'rgba(110,200,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+  const padMat = toon({ color: 0xe8ecf6 }, { hatch: false });
+  const stageFx = new THREE.Group(); root.add(stageFx);
+  const pad = (x, z, r, main) => {
+    const base = add(new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.08, 0.14, 48), padMat));
+    base.position.set(x, terraceTop + 0.07, z);
+    const top = new THREE.Mesh(new THREE.CircleGeometry(r * 0.9, 48), flat({ color: main ? 0x8ff0ff : 0xd5ddf0 }));
+    top.rotation.x = -Math.PI / 2; top.position.set(x, terraceTop + 0.143, z); root.add(top);
+    post(x, z, r, terraceTop + 0.14, terraceTop);
+    if (main) {
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(r * 4.4, r * 4.4), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      glow.rotation.x = -Math.PI / 2; glow.position.set(x, terraceTop + 0.16, z); glow.layers.set(FX_LAYER); stageFx.add(glow);
+      animated.push((t) => { glow.material.opacity = 0.75 + Math.sin(t * 2.2) * 0.2; });
+    } else stage.pads.push(new THREE.Vector3(x, terraceTop + 0.14, z));
+  };
+  const S = stage.pos;
+  pad(S.x, S.z, 0.85, true);
+  pad(S.x + 2.3, S.z + 0.7, 0.7, false); pad(S.x - 2.3, S.z + 0.7, 0.7, false); pad(S.x - 4.4, S.z + 1.5, 0.7, false);
+  // sparkles drifting up around the stage
+  const starTex = canvasTexture(64, 64, (g, w, h) => {
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,250,220,1)'); gr.addColorStop(0.25, 'rgba(255,220,140,0.8)'); gr.addColorStop(1, 'rgba(255,200,120,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,240,0.95)'; g.fillRect(30, 4, 4, 56); g.fillRect(4, 30, 56, 4);
+  });
+  const sparks = [];
+  for (let i = 0; i < 34; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    s.layers.set(FX_LAYER);
+    const sp = { s, a: Math.random() * Math.PI * 2, r: 0.8 + Math.random() * 5.5, y: Math.random() * 4, v: 0.15 + Math.random() * 0.35, k: 0.06 + Math.random() * 0.12, ph: Math.random() * 7 };
+    sparks.push(sp); stageFx.add(s);
+  }
+  animated.push((t, dt) => {
+    if (!stageFx.visible) return;
+    for (const p of sparks) {
+      p.y += p.v * dt; if (p.y > 4.5) p.y = 0;
+      p.s.position.set(stage.pos.x + Math.cos(p.a + t * 0.05) * p.r, stage.pos.y + p.y, stage.pos.z + 0.5 + Math.sin(p.a + t * 0.05) * p.r * 0.6);
+      const tw = 0.5 + 0.5 * Math.sin(t * 3 + p.ph);
+      p.s.scale.setScalar(p.k * (0.6 + tw));
+      p.s.material.opacity = Math.min(1, p.y * 2) * (1 - p.y / 4.5) * (0.5 + 0.5 * tw);
+    }
+  });
+  stage.fx = stageFx;
+
   // spawn points around the plaza (on the ground, facing the Ring)
   const spawns = [[0, 22], [10, 20], [-10, 20], [18, 10], [-18, 10], [18, -6], [-18, -6], [8, 30], [-8, 30]].map(([x, z]) => ({ x, z, yaw: Math.atan2(-x, -z) }));
 
   return {
-    root, colliders, spawns, terraceTop,
+    root, colliders, spawns, terraceTop, stage,
     update(t, dt) { for (const f of animated) f(t, dt); },
   };
 }
