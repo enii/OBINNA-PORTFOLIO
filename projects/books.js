@@ -129,28 +129,24 @@ window.BOOKS =
     "coverTitle": "Elizabeth\nstreet",
     "frames": [
       {
-        "src": "assets/images/elizabeth-street-6-driveway-view.webp",
-        "alt": "Elizabeth Street, driveway view (sheet B00): an artist's impression of the terrace seen from the driveway, with flat roofs behind a concrete parapet, a rendered upper level with planted openings, and timber-clad garages and entries, beside the existing dwelling."
+        "src": "assets/images/elizabeth-street-a00-site-plan.webp",
+        "alt": "Elizabeth Street, site plan (sheet A00, 1:100): fourteen two-storey dwellings in two rows of seven, dwellings 1 to 7 on the north row and 8 to 14 on the south, either side of a 6.0 m wide common driveway, on a 1842.90 m² site of 50.38 m by 36.58 m. Each dwelling has a private open space at the rear: 33.2 m² (minimum dimension 5.12 m) to the north row and 36.9 m² (5.71 m) to the south. Notes mark the gas, electricity and NBN meter enclosure and the kerbside bin pick-up at the street, 1.8 m timber-clad boundary fences and dividing fences between backyards. A table gives the site data per dwelling: site area 96.8 or 100.6 m², a 63.8 m² footprint, site coverage 66% or 63%, soft landscaping 26.8 or 30.6 m², a 33.0 m² share of the common area and one garage park."
       },
       {
-        "src": "assets/images/elizabeth-street-7-site-plan.webp",
-        "alt": "Elizabeth Street, site plan (sheet B01): the lot with its boundary bearings and lengths (36.58 m by 50.38 m) and north point; eleven two-storey dwellings in two rows either side of a 6.0 m wide common driveway, and the existing dwelling retained on Lot 13 with its carport. Each dwelling has a private open space to the rear."
+        "src": "assets/images/elizabeth-street-a01-landscaping-plan.webp",
+        "alt": "Elizabeth Street, landscaping plan (sheet A01, 1:100): the fourteen backyards and the driveway edges planted, with 497.06 m² of soft landscaping (402.32 m² in the backyards, 94.74 m² in the common areas), an average of 28.74 m² per dwelling and 26.97% of the site. One crepe myrtle to each backyard, Lilly Pilly screening hedges, coast rosemary, native fuchsia, coast daisy bush, cushion bush, saltbush and emu bush groundcover, each listed in the legend with its botanical name, size and count. Two existing trees, a cherry laurel and a red flowering gum, are marked to be removed subject to approval; the neighbour's SA blue gum is kept and protected."
       },
       {
-        "src": "assets/images/elizabeth-street-8-ground-floor-b.webp",
-        "alt": "Elizabeth Street, ground floor layout (sheet B02): seven dwellings in one row and four in the other, off the common driveway, each with a garage and store, a laundry and powder room, and an open kitchen, meals and family area opening to private open space at the rear; the existing dwelling on Lot 13 beside its carport."
+        "src": "assets/images/elizabeth-street-a02-ground-floor-plan.webp",
+        "alt": "Elizabeth Street, proposed ground floor plan (sheet A02, 1:100): the fourteen dwellings, mirrored in pairs, off the 6.0 m common driveway. Each has a 22 m² single garage, a 12 m² living area and 7 m² dining facing the driveway with planters outside, an 8 m² kitchen, a 3 m² laundry and a powder room, and a backyard of 33.2 m² or 36.92 m² behind. Bin enclosures, letter boxes, the gas and electric meters and visitor parking sit at the street end. A legend of abbreviations and symbols and the general notes run along the bottom."
       },
       {
-        "src": "assets/images/elizabeth-street-9-first-floor-b.webp",
-        "alt": "Elizabeth Street, first floor layout (sheet B03): three bedrooms, a study, a bathroom and an ensuite to bed 1 in each dwelling. Dwellings are mirrored in pairs so stairs and wet areas stack back to back."
+        "src": "assets/images/elizabeth-street-a03-second-floor-plan.webp",
+        "alt": "Elizabeth Street, second floor plan (sheet A03, 1:100): the upper level of each dwelling, with a 13 m² bed 1 and its ensuite, beds 2 and 3, a 14 m² study at the head of the stair and a 4 m² bathroom. Dwellings are mirrored in pairs so stairs and wet areas sit back to back, with the backyards and the common driveway shown below. The legends and general notes run along the bottom."
       },
       {
-        "src": "assets/images/elizabeth-street-10-elevations.webp",
-        "alt": "Elizabeth Street, elevations (sheet B04): the east row of four dwellings and the west row of seven, each drawn with its front to the driveway above and its rear below, aligned on the building and at one scale, with the levels marked: NGL 0, FFL 150, FCL 2700, FFL-G 2850 and Level 3 at 5400. A rendered upper level with planters to the windows over timber cladding, garages and entries; the rears with glazed doors to the private open space."
-      },
-      {
-        "src": "assets/images/elizabeth-street-11-axonometric.webp",
-        "alt": "Elizabeth Street, axonometric view (sheet B05): a line drawing of the whole site from above, with the west row of seven two-storey dwellings and the east row of four either side of the common driveway, their flat roofs behind parapets, timber cladding, garages and planters to the upper windows. The existing hipped-roof dwelling sits at the front with its carport under a pergola, and each dwelling has a fenced private open space at the rear."
+        "src": "assets/images/elizabeth-street-a04-elevations.webp",
+        "alt": "Elizabeth Street, elevations (1:100): the west dwellings front and back and the east dwellings front and back, each a row of seven two-storey terraces, with the levels marked: NGL 0, FFL 150, FCL 2700, FFL-G 2850 and Level 3 at 5400. The fronts show garage doors and entries under 75 mm Hebel PowerPanel walls with timber cladding, landscape planters to the upper windows and the bin storage and palisade boundary fence at the end; the backs show multi-panel sliding glass doors below and double-glazed awning windows above."
       }
     ]
   },
