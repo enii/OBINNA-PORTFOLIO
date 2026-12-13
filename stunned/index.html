@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stunned lobby</title>
-<meta name="claude:search" content="A video game lobby and character select screen for STUNNED, a Stinger game. A goggled operator in a wetsuit idles on a purple stage while you pick loadouts, equip drip from the locker, claim battle pass tiers, shop and ready up for matchmaking. Dark shooter and battle royale menu styling with electric arcs and a magenta accent.">
+<meta name="claude:search" content="A video game lobby and character select screen for STUNNED, a Stinger game. A goggled operator in a wetsuit idles on a purple stage while you pick loadouts, equip drip from the locker, claim battle pass tiers, shop and ready up for matchmaking. Dark shooter and battle royale menu styling with drifting sparks and a magenta accent.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='60,2 14,58 46,58 36,98 86,38 54,38 66,2' fill='%23ff4785'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Tomato;src:url(fonts/TomatoGrotesk-ExtraBold.woff2) format("woff2");font-weight:800;font-display:swap}
@@ -50,8 +50,6 @@ img{max-width:100%;display:block}
   linear-gradient(90deg,rgba(6,4,12,.92),rgba(6,4,12,.55) 22%,transparent 40%,transparent 60%,rgba(6,4,12,.55) 76%,rgba(6,4,12,.92)),
   linear-gradient(180deg,rgba(6,4,12,.75),transparent 16%,transparent 78%,rgba(6,4,12,.85)),
   radial-gradient(ellipse at 50% 40%,transparent 50%,rgba(0,0,0,.35))}
-.beam{position:absolute;top:-10%;width:22%;height:90%;pointer-events:none;background:linear-gradient(180deg,rgba(190,160,255,.10),transparent 80%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
-.beam.b1{left:30%;transform:rotate(-14deg)}.beam.b2{right:30%;transform:rotate(14deg)}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .world.shake{animation:shake .45s linear}
 @keyframes shake{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,3px)}}
@@ -269,25 +267,6 @@ img{max-width:100%;display:block}
 .sum dd{margin:6px 0 0;font:800 30px/1 var(--fd)}
 .sum .ready{width:100%;min-height:56px;font-size:24px}
 
-/* boot: studio splash, then title */
-.splash{position:fixed;inset:0;z-index:60;display:grid;place-items:center;align-content:center;gap:22px;background:#050308;transition:opacity .6s,visibility .6s}
-.splash.off{opacity:0;visibility:hidden}
-.splash .mono{font-size:clamp(84px,12vw,170px);animation:wipe .7s .2s cubic-bezier(.7,0,.2,1) both}
-.splash .line{width:clamp(140px,22vw,300px);height:3px;background:var(--volt);transform:scaleX(0);animation:grow .6s .7s cubic-bezier(.2,.8,.2,1) forwards}
-.splash .wm{font-size:clamp(30px,4vw,56px);opacity:0;animation:fade .5s .9s forwards}
-.splash small{font:600 14px/1 var(--fb);letter-spacing:.3em;text-transform:uppercase;color:var(--mute);opacity:0;animation:fade .6s 1.4s forwards}
-@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-@keyframes grow{to{transform:scaleX(1)}}
-@keyframes fade{to{opacity:1}}
-.title{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:6vh 7vw;background:linear-gradient(90deg,rgba(6,4,12,.92),rgba(6,4,12,.5) 45%,transparent 65%);transition:opacity .5s,visibility .5s;cursor:pointer}
-.title.off{opacity:0;visibility:hidden}
-.title .logo{font-size:clamp(64px,10vw,190px)}
-.title .season{display:block;margin:0;font:700 clamp(18px,1.8vw,26px)/1.2 var(--fb);letter-spacing:.22em;text-transform:uppercase;color:var(--ink)}
-.title .season b{color:var(--volt)}
-.press{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;margin-top:3vh;font:700 clamp(18px,1.6vw,22px)/1 var(--fb);letter-spacing:.2em;text-transform:uppercase;animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.35}}
-.title .studio{position:absolute;left:7vw;bottom:5vh;font-size:20px}
-body.intro .stage{transform:translate(-50%,-50%) translateX(17%)}
 body.intro .ui>*{opacity:0}
 .ui>*{transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
 body.intro .top{transform:translateY(-30px)}
@@ -316,7 +295,6 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
   .world{position:relative;height:clamp(380px,calc(100svh - 290px),150vw)}
   .stage{top:auto;bottom:0;transform:translate(-50%,0);height:max(56.25cqw,calc(100% - 64px));width:max(100%,calc((100cqh - 64px)*1.7778))}
   .shade{background:linear-gradient(180deg,#000 6%,rgba(0,0,0,.6) 16%,transparent 26%,transparent 80%,var(--bg)),radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.4))}
-  .beam{display:none}
   .ui{position:static;display:flex;flex-direction:column;gap:18px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));pointer-events:auto}
   .top{position:absolute;top:0;left:0;right:0;z-index:5;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"brand hud" "nav nav";gap:10px;padding:14px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
   .brand{grid-area:brand}.hud{grid-area:hud;justify-content:flex-end}.nav{grid-area:nav;justify-content:flex-start}
@@ -328,9 +306,6 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
   .foot{display:none}
   .dock{order:5;position:sticky;bottom:0;z-index:10;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(7,5,13,.6),#07050d 30%);border-top:1px solid var(--line)}
   .credit{order:4;display:flex!important}
-  .title{justify-content:flex-end;padding:8vh 24px 14vh;background:linear-gradient(180deg,transparent 30%,rgba(6,4,12,.92) 75%)}
-  .title .studio{left:24px;bottom:4vh}
-  body.intro .stage{transform:translate(-50%,0)}
   body.intro .op,body.intro .roster,body.intro .panel,body.intro .dock{transform:translateY(30px)}
   .name{font-size:min(17cqw,96px)}
   .stats,.sig,.bio{max-width:none}
@@ -346,7 +321,6 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .splash .line{transform:none}.splash .wm,.splash small{opacity:1}
 }
 </style>
 </head>
@@ -379,7 +353,6 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
       <ellipse class="r2" cx="200" cy="40" rx="166" ry="27"/>
     </svg>
   </div>
-  <div class="beam b1"></div><div class="beam b2"></div>
   <div class="shade"></div>
   <canvas id="fx"></canvas>
 </div>
@@ -454,20 +427,6 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
 <div class="cover" id="found" aria-hidden="true"><div class="found">Match found<small id="f-sub">Battle royale · Squads</small></div></div>
 <div class="cover" id="load" aria-hidden="true"><div class="load"><span class="lbl" id="l-mode">Battle royale · Squads</span><h3 id="l-map">Saltwater Flats</h3><div class="bar"><i id="l-bar" style="width:0"></i></div><p id="l-tip">Tip: a stunned enemy can't aim, reload or use abilities for the length of the stun.</p></div></div>
 <div class="cover" id="sum" aria-hidden="true"><div class="sum"><span class="lbl">Match complete</span><h3 id="u-place">Placed #3</h3><dl><div><dt>Stuns</dt><dd id="u-stun">7</dd></div><div><dt>Eliminations</dt><dd id="u-elim">4</dd></div><div><dt>XP earned</dt><dd>+420</dd></div></dl><button class="ready" id="u-go"><span>Back to lobby</span></button></div></div>
-
-<div class="title" id="title" role="button" tabindex="0" aria-label="Press any key to start">
-  <span class="logo" aria-hidden="true"><span class="a">Stunned</span><span class="b">Stunned</span></span>
-  <p class="season">Season 01 · <b>Shockwave</b></p>
-  <span class="press"><span class="k">Enter</span> Press any key to start</span>
-  <span class="studio"><span class="mono"><i>Z</i><b>S</b></span><span class="wm"><b>S</b>tinger</span></span>
-</div>
-
-<div class="splash" id="splash" aria-hidden="true">
-  <div class="mono"><i>Z</i><b>S</b></div>
-  <div class="line"></div>
-  <div class="wm"><b>S</b>tinger</div>
-  <small>presents</small>
-</div>
 
 <script src="lobby.js"></script>
 </body>

@@ -252,7 +252,7 @@ Body copy is short placeholder text written for each project. The intro line is 
 
 ## STUNNED game lobby (`/stunned/`)
 
-A character select and lobby screen for STUNNED, a Stinger game, at `/stunned/` (not linked from the portfolio yet). It opens on the ZS / STINGER splash, then the title screen; any key or click enters the lobby. The operator, Torpedo, idles on the stage from the graded video loop; around them are the Loadout, Drip, Operator, Battle pass and Store tabs (Q / E), the operator roster, and the mode picker with Ready up (Space), which runs a mock matchmaking, loading screen and match summary. Sounds are made in the browser (M mutes). Equipped drip, claimed tiers and purchases are remembered in the visitor's browser.
+A character select and lobby screen for STUNNED, a Stinger game, at `/stunned/` (not linked from the portfolio yet). It opens straight into the lobby, with the ZS / STINGER logo under the game title at the top left. The operator, Torpedo, idles on a black stage with drifting sparks; around them are the Loadout, Drip, Operator, Battle pass and Store tabs (Q / E), the operator roster, and the mode picker with Ready up (Space), which runs a mock matchmaking, loading screen and match summary. Sounds are made in the browser (M mutes). Equipped drip, claimed tiers and purchases are remembered in the visitor's browser.
 
 ```
 stunned/index.html                  the page and its styles
