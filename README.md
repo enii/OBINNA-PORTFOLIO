@@ -257,14 +257,14 @@ A character select and lobby screen for STUNNED, a Stinger game, at `/stunned/` 
 ```
 stunned/index.html                  the page and its styles
 stunned/lobby.js                    the data (loadouts, drip, battle pass, store) and everything interactive
-stunned/media/stun-idle.mp4         the idle loop, graded darker and with more contrast (H.264)
+stunned/media/stun-idle.mp4         the idle loop (the dark re-render, converted from .mov to H.264, colours untouched)
 stunned/media/stun-idle.webm        the same loop as WebM
 stunned/media/stun-idle-poster.jpg  the still shown before it plays
 stunned/img/                        the roster portrait and drip thumbnails, cut from the loop and the Sting Rays render
 stunned/fonts/                      Sterion (the STINGER wordmark and ZS monogram only), Tomato Grotesk, Barlow Condensed
 ```
 
-The magenta is `--volt` (text and lines) and `--fill` (buttons) at the top of the styles in `index.html`. To replace the character, overwrite the three files in `stunned/media/` (1920 × 1080, character centred, feet about 90% of the way down, so the floor ring lines up).
+The magenta is `--volt` (text and lines) and `--fill` (buttons) at the top of the styles in `index.html`. To replace the character, overwrite the three files in `stunned/media/` (1920 × 1080 on black, character centred, feet about 90% of the way down, so the floor ring lines up). Browsers can't all play HEVC `.mov` files, so convert first: `ffmpeg -i loop.mov -vf "scale=in_range=full:out_range=tv,format=yuv420p" -c:v libx264 -crf 18 -movflags +faststart -an stun-idle.mp4`.
 
 ## Fonts
 
