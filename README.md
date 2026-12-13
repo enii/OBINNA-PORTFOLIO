@@ -250,6 +250,22 @@ Every book with pages can be downloaded as a PDF: the **download** button in the
 
 Body copy is short placeholder text written for each project. The intro line is from your Frame 3. The contact email (top right and in the footer) is otimarvelous@gmail.com. Edit all of these in `index.html`.
 
+## STUNNED game lobby (`/stunned/`)
+
+A character select and lobby screen for STUNNED, a Stinger game, at `/stunned/` (not linked from the portfolio yet). It opens on the ZS / STINGER splash, then the title screen; any key or click enters the lobby. The operator, Torpedo, idles on the stage from the graded video loop; around them are the Loadout, Drip, Operator, Battle pass and Store tabs (Q / E), the operator roster, and the mode picker with Ready up (Space), which runs a mock matchmaking, loading screen and match summary. Sounds are made in the browser (M mutes). Equipped drip, claimed tiers and purchases are remembered in the visitor's browser.
+
+```
+stunned/index.html                  the page and its styles
+stunned/lobby.js                    the data (loadouts, drip, battle pass, store) and everything interactive
+stunned/media/stun-idle.mp4         the idle loop, graded darker and with more contrast (H.264)
+stunned/media/stun-idle.webm        the same loop as WebM
+stunned/media/stun-idle-poster.jpg  the still shown before it plays
+stunned/img/                        the roster portrait and drip thumbnails, cut from the loop and the Sting Rays render
+stunned/fonts/                      Sterion (the STINGER wordmark and ZS monogram only), Tomato Grotesk, Barlow Condensed
+```
+
+The magenta is `--volt` (text and lines) and `--fill` (buttons) at the top of the styles in `index.html`. To replace the character, overwrite the three files in `stunned/media/` (1920 × 1080, character centred, feet about 90% of the way down, so the floor ring lines up).
+
 ## Fonts
 
 All text on the site, including the Studio, is set upright in Tomato Grotesk, from the files in `assets/fonts/`:
