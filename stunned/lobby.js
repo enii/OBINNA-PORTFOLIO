@@ -123,8 +123,7 @@ const sfx={
   no:()=>{tone(220,.12,'square',.035);tone(170,.16,'square',.035,null,.09)},
   ready:()=>{tone(180,.45,'sawtooth',.05,720);zap(.06,.35)},
   found:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.5,'triangle',.05,null,i*.06));zap(.12,.5)},
-  coin:()=>{tone(1320,.08,'square',.03);tone(1760,.18,'square',.03,null,.07)},
-  form:()=>{tone(260,.6,'triangle',.03,1300);tone(1950,.25,'sine',.015,null,.45)}
+  coin:()=>{tone(1320,.08,'square',.03);tone(1760,.18,'square',.03,null,.07)}
 };
 
 const world=$('#world');
@@ -191,7 +190,7 @@ $('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" ari
 $('#op-count').textContent=`${OPS.filter(o=>!o.lock).length} / ${OPS.length} unlocked`;
 
 /* ---------------- the stage: one operator at a time ---------------- */
-const stage=$('#stage'),V='7';
+const stage=$('#stage'),V='8';
 stage.classList.add('still');
 stage.insertAdjacentHTML('afterbegin',OPS.filter(o=>o.vid).map(o=>`<div class="actor" data-act="${o.id}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
 const actor=id=>$(`.actor[data-act="${id}"]`),vidOf=id=>{const a=actor(id);return a&&a.querySelector('video')};
@@ -199,16 +198,9 @@ const play=v=>{if(!v||!v.play)return;v.muted=true;const p=v.play();if(p&&p.catch
 const playMain=()=>play(vidOf(S.op));
 const place=()=>$$('.actor').forEach(a=>a.classList.toggle('main',a.dataset.act===S.op));
 
-/* ---------------- the operators deck (bottom left) ---------------- */
-const DECK=[[0,1,1],[74,.86,.7],[132,.74,.55],[180,.65,.46],[220,.57,.4]];   // x, scale and brightness by depth
-function layDeck(){   // the picked operator in front, then the other unlocked ones in turn, then the locked ones
-  const un=OPS.filter(o=>!o.lock).map(o=>o.id),i=Math.max(0,un.indexOf(S.op));
-  un.slice(i).concat(un.slice(0,i),OPS.filter(o=>o.lock).map(o=>o.id)).forEach((id,n)=>{const c=$(`#roster .op-card[data-op="${id}"]`),p=DECK[Math.min(n,DECK.length-1)];if(!c)return;
-    c.style.setProperty('--x',p[0]+'px');c.style.setProperty('--s',p[1]);c.style.setProperty('--b',p[2]);c.style.zIndex=10-n;c.setAttribute('aria-pressed',n===0)});
-}
-
 function showOp(anim){
-  const o=OP();layDeck();
+  const o=OP();
+  $$('#roster .op-card').forEach(c=>c.setAttribute('aria-pressed',c.dataset.op===o.id));
   $('#op-name').textContent=o.n;$('#op-role').textContent=o.role;$('#op-bio').textContent=o.bio;
   const c=$('#op-r');c.className='chip '+o.rc;c.firstChild.textContent=o.r;
   $('#op-sig-n').textContent=o.ab[0][2];$('#op-sig-t').textContent=o.sig;$('#me-img').src=o.img;
@@ -216,66 +208,10 @@ function showOp(anim){
   if(anim){const p=$('.op');p.classList.remove('swap');void p.offsetWidth;p.classList.add('swap')}
 }
 
-/* ---------------- swapping: the old operator evaporates into purple pixels, the new one re-forms ---------------- */
-const px=document.createElement('canvas');px.className='px';px.setAttribute('aria-hidden','true');stage.appendChild(px);
-const pc=px.getContext('2d'),tmp=document.createElement('canvas'),tcx=tmp.getContext('2d',{willReadFrequently:true});
-const BOX={x:.4,y:.1,w:.21,h:.86};   // where the operators stand in the 1920 x 1080 frame
-const VAPOUR=[[176,92,255],[176,92,255],[205,120,255],[255,71,133]];
-let busy=false;
-function pixels(v,W,H){   // the operator's pixels in the frame the video is showing: [x, y, r, g, b, height 0-1]
-  if(!v||v.readyState<2||!v.videoWidth)return null;
-  const rows=Math.max(60,Math.min(150,Math.round(BOX.h*H/5))),cols=Math.round(rows*BOX.w*W/(BOX.h*H));
-  tmp.width=cols;tmp.height=rows;
-  try{
-    tcx.drawImage(v,BOX.x*v.videoWidth,BOX.y*v.videoHeight,BOX.w*v.videoWidth,BOX.h*v.videoHeight,0,0,cols,rows);
-    const d=tcx.getImageData(0,0,cols,rows).data,pts=[];
-    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const k=(j*cols+i)*4;if(d[k]+d[k+1]+d[k+2]>66)pts.push([(BOX.x+(i+.5)/cols*BOX.w)*W,(BOX.y+(j+.5)/rows*BOX.h)*H,d[k],d[k+1],d[k+2],j/rows])}
-    return {pts,cell:BOX.h*H/rows*1.04};
-  }catch(e){return null}   // the browser would not let the page read the video
-}
-function vapour(g,W,H,up){   // each pixel gets a spot in the cloud above the operator
-  const bw=BOX.w*W,bh=BOX.h*H;
-  return g.pts.map(([x,y,r,gr,b,f])=>({x,y,r,g:gr,b,c:VAPOUR[Math.random()*VAPOUR.length|0],
-    vx:x+(Math.random()-.5)*bw*1.1,vy:y-bh*(.1+Math.random()*.42),w:(Math.random()-.5)*28,d:(up?f:1-f)*340+Math.random()*200}));
-}
-function morph(from,to){
-  const A=actor(from),B=actor(to),va=vidOf(from),vb=vidOf(to);
-  play(vb);
-  const W=px.clientWidth,H=px.clientHeight,ga=reduce?null:pixels(va,W,H);
-  if(!ga||!A||!B){place();setTimeout(()=>va&&va.pause(),450);return}   // plain cross-fade
-  busy=true;const DPR=Math.min(devicePixelRatio||1,2);px.width=W*DPR;px.height=H*DPR;pc.setTransform(DPR,0,0,DPR,0,0);
-  A.classList.add('gone');B.classList.add('gone');place();px.classList.add('on');
-  const T=560,P1=vapour(ga,W,H,true),c1=ga.cell,t0=performance.now();let P2=null,c2=0,t2=0;
-  const mix=(p,k)=>`rgba(${p.r+(p.c[0]-p.r)*k|0},${p.g+(p.c[1]-p.g)*k|0},${p.b+(p.c[2]-p.b)*k|0},`;
-  function done(){
-    B.classList.remove('gone');A.classList.remove('gone');px.classList.remove('on');
-    setTimeout(()=>{pc.clearRect(0,0,W,H);if(va&&from!==S.op)va.pause();busy=false},380);
-  }
-  function frame(now){
-    const t=now-t0;pc.clearRect(0,0,W,H);pc.globalCompositeOperation='lighter';
-    for(const p of P1){   // evaporate: rise, turn purple, thin out
-      const q=Math.min(1,Math.max(0,(t-p.d)/T)),e=q*q,late=Math.max(0,(t-p.d-T)/320);if(late>=1)continue;
-      const s=c1*(1-.5*q),a=(1-late)*(1-.35*q);
-      pc.fillStyle=mix(p,Math.min(1,q*2.4))+a.toFixed(3)+')';
-      pc.fillRect(p.x+(p.vx-p.x)*e+Math.sin(q*3)*p.w*q-s/2,p.y+(p.vy-p.y)*e-late*24-s/2,s,s);
-    }
-    if(!P2&&t>620){const gb=pixels(vb,W,H);if(gb){P2=vapour(gb,W,H,false);c2=gb.cell;t2=now;sfx.form()}else if(t>4000){done();return}}
-    if(P2){let left=false;
-      for(const p of P2){   // re-form: condense out of the cloud, feet first, back to full colour
-        const q=Math.min(1,Math.max(0,(now-t2-p.d)/T)),e=1-(1-q)**3;if(q<1)left=true;
-        const s=c2*(.5+.5*q),a=Math.min(1,q*5);
-        pc.fillStyle=mix(p,1-Math.max(0,(q-.5)/.5))+a.toFixed(3)+')';
-        pc.fillRect(p.vx+(p.x-p.vx)*e+Math.sin((1-q)*3)*p.w*(1-q)-s/2,p.vy+(p.y-p.vy)*e-s/2,s,s);
-      }
-      if(!left){done();return}
-    }
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-}
-function pickOp(id){
-  if(id===S.op){sfx.sel();return}if(busy)return;
-  const prev=S.op;S.op=id;showOp(true);render();sfx.sel();zap(.07,.45);morph(prev,id);
+function pickOp(id){   // switch operator: the new one fades in over the old
+  if(id===S.op){sfx.sel();return}
+  const old=vidOf(S.op);S.op=id;play(vidOf(id));place();showOp(true);render();sfx.sel();zap(.06,.3);
+  setTimeout(()=>{if(old&&old!==vidOf(S.op))old.pause()},400);
 }
 
 let tt;function toast(msg){const t=$('#toast');t.firstChild.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
