@@ -127,13 +127,12 @@ img{max-width:100%;display:block}
 .cyc button:hover{border-color:var(--volt);color:var(--volt)}
 .cyc svg{width:14px;height:14px}
 
-.slot{display:grid;grid-template-columns:minmax(0,1fr) 128px;align-items:center;gap:10px;width:100%;padding:12px 12px 12px 14px;margin-bottom:8px;text-align:left;background:rgba(255,255,255,.035);border:1px solid var(--line);transition:border-color .15s,background .15s}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:12px 12px 12px 14px;margin-bottom:8px;text-align:left;background:rgba(255,255,255,.035);border:1px solid var(--line);transition:border-color .15s,background .15s}
 .slot:hover{border-color:var(--line2);background:rgba(255,255,255,.07)}
 .slot b{display:block;font:700 20px/1.05 var(--fb);letter-spacing:.03em;text-transform:uppercase}
 .slot small{display:block;margin-top:3px;font:500 14px/1.2 var(--fb);color:var(--mute)}
 .slot .lbl{display:block;margin-bottom:5px;color:var(--volt)}
-.slot svg{width:128px;height:44px;color:#e8e4f2}
-.slot .x{color:var(--volt);font:700 15px/1 var(--fb)}
+.slot .x{color:var(--volt);font:700 19px/1 var(--fb)}
 .att{display:flex;gap:4px;margin-top:8px}
 .att i{width:14px;height:5px;background:rgba(255,255,255,.18);transform:skewX(-20deg)}
 .att i.on{background:var(--volt)}
@@ -314,7 +313,7 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
 @media (max-width:520px){
   .logo{font-size:28px}.studio{font-size:14px}
   .pill{padding:0 10px;font-size:15px}
-  .slot{grid-template-columns:minmax(0,1fr) 92px}.slot svg{width:92px}
+  .slot{grid-template-columns:minmax(0,1fr) auto}
   .row3{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mate{width:34px;height:52px}.ready{min-height:52px;padding:0 14px;font-size:24px}
   .sum dl{grid-template-columns:minmax(0,1fr)}
@@ -379,15 +378,15 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
         <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
         <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/></svg>
       </button>
-      <div class="me"><img src="img/op-torpedo.webp" alt=""><div><b>Stingray_01</b><small>Level 42</small></div></div>
+      <div class="me"><img src="img/op-inferno.webp" alt=""><div><b>Stingray_01</b><small>Level 42</small></div></div>
     </div>
   </header>
 
   <section class="op" aria-label="Selected operator">
     <div class="chips"><span class="chip gold"><span>Legendary</span></span><span class="chip"><span>Season 01</span></span></div>
-    <h1 class="name" id="op-name">Torpedo</h1>
+    <h1 class="name" id="op-name">Inferno</h1>
     <p class="role">Disruptor · Close quarters</p>
-    <p class="bio">Named for the electric ray, which stuns its prey before it is ever seen.</p>
+    <p class="bio">Named for what the shock leaves behind: scorch marks and silence.</p>
     <div class="stats" id="stats"></div>
     <div class="sig"><span class="k">Q</span><div><b>Static kick</b><span>Slide in a burst of current. Anyone crossing the wake is stunned.</span></div></div>
   </section>

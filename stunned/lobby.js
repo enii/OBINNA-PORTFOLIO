@@ -7,17 +7,6 @@ const fmt=n=>n.toLocaleString('en-GB');
 /* ---------------- data ---------------- */
 const TABS=['loadout','drip','operator','pass','store'];
 const STATS=[['Speed',88],['Agility',94],['Stun power',81],['Armour',46]];
-const ICON={
-  smg:'<rect x="28" y="12" width="52" height="11" rx="1"/><rect x="80" y="15" width="26" height="5"/><rect x="104" y="13" width="9" height="9" rx="1"/><rect x="40" y="8" width="28" height="4"/><polygon points="50,23 60,23 57,38 47,38"/><polygon points="32,23 41,23 37,34 29,34"/><polygon points="28,13 9,11 4,12 4,24 9,24 12,20 28,20"/>',
-  pistol:'<rect x="34" y="10" width="56" height="10" rx="1.5"/><rect x="40" y="20" width="44" height="4"/><polygon points="40,24 54,24 50,38 36,38"/><path d="M56 24h10v5c0 3-3 4-6 4h-4" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="85" y="7" width="3" height="3"/>',
-  rifle:'<rect x="30" y="16" width="60" height="9"/><rect x="90" y="18" width="28" height="4"/><rect x="44" y="6" width="34" height="6" rx="3"/><rect x="52" y="12" width="4" height="4"/><rect x="68" y="12" width="4" height="4"/><polygon points="56,25 64,25 62,36 54,36"/><polygon points="36,25 44,25 40,36 32,36"/><polygon points="30,16 4,14 2,26 10,28 14,25 30,25"/>',
-  shotgun:'<rect x="30" y="13" width="44" height="10"/><rect x="74" y="13" width="44" height="5"/><rect x="78" y="19" width="26" height="6" rx="2"/><polygon points="36,23 45,23 41,35 33,35"/><polygon points="30,14 6,13 3,25 10,26 14,22 30,22"/>',
-  knife:'<polygon points="40,16 102,14 116,19 102,24 40,22"/><rect x="34" y="11" width="6" height="16" rx="1"/><rect x="8" y="15" width="26" height="8" rx="3"/>',
-  mine:'<rect x="34" y="18" width="52" height="8"/><ellipse cx="60" cy="26" rx="26" ry="8"/><ellipse cx="60" cy="18" rx="26" ry="8" opacity=".6"/><rect x="56" y="8" width="8" height="8" rx="1"/><circle cx="60" cy="17" r="2.5" fill="#ff4785"/>',
-  frag:'<circle cx="60" cy="25" r="12"/><rect x="55" y="8" width="10" height="7" rx="1"/><path d="M65 11h9v6" fill="none" stroke="currentColor" stroke-width="2.5"/>',
-  stun:'<rect x="48" y="9" width="24" height="29" rx="4"/><rect x="52" y="4" width="16" height="6" rx="1"/><path d="M62 13 54 25h6l-3 10 9-13h-6z" fill="#ff4785"/>',
-  smoke:'<rect x="50" y="11" width="20" height="27" rx="3"/><rect x="54" y="6" width="12" height="6" rx="1"/><circle cx="80" cy="13" r="6" opacity=".5"/><circle cx="91" cy="8" r="4" opacity=".35"/><circle cx="76" cy="4" r="3" opacity=".3"/>'
-};
 const PERK={
   Slipstream:['#4aa8ff','<path d="M8 10l9 8-9 8M18 10l9 8-9 8" fill="none" stroke="currentColor" stroke-width="3"/>'],
   Insulated:['#ffb53d','<path d="M18 4 30 9v9c0 8-6 12-12 14C12 30 6 26 6 18V9z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M19 10 13 19h5l-2 7 7-10h-5z" fill="currentColor"/>'],
@@ -30,22 +19,22 @@ const PERK={
 };
 const LO=[
   {n:'Shock and awe',slots:[
-    {k:'Primary',n:'VX-9 Eel',t:'Submachine gun',i:'smg',att:5,st:[['Damage',62],['Range',44],['Handling',91]]},
-    {k:'Secondary',n:'Arc-12',t:'Pistol · 3 attachments',i:'pistol'},
-    {k:'Lethal',n:'Tide mine',t:'Proximity charge',i:'mine',q:1},
-    {k:'Tactical',n:'Stun charge',t:'Concussive · 1.5 s stun',i:'stun',q:2}],
+    {k:'Primary',n:'VX-9 Eel',t:'Submachine gun',att:5,st:[['Damage',62],['Range',44],['Handling',91]]},
+    {k:'Secondary',n:'Arc-12',t:'Pistol · 3 attachments'},
+    {k:'Lethal',n:'Tide mine',t:'Proximity charge',q:1},
+    {k:'Tactical',n:'Stun charge',t:'Concussive · 1.5 s stun',q:2}],
    perks:['Slipstream','Insulated','Dead calm']},
   {n:'Long current',slots:[
-    {k:'Primary',n:'Harpoon LR',t:'Marksman rifle',i:'rifle',att:4,st:[['Damage',84],['Range',90],['Handling',38]]},
-    {k:'Secondary',n:'Barb',t:'Combat knife',i:'knife'},
-    {k:'Lethal',n:'Riptide frag',t:'Grenade',i:'frag',q:1},
-    {k:'Tactical',n:'Ink cloud',t:'Smoke',i:'smoke',q:2}],
+    {k:'Primary',n:'Harpoon LR',t:'Marksman rifle',att:4,st:[['Damage',84],['Range',90],['Handling',38]]},
+    {k:'Secondary',n:'Barb',t:'Combat knife'},
+    {k:'Lethal',n:'Riptide frag',t:'Grenade',q:1},
+    {k:'Tactical',n:'Ink cloud',t:'Smoke',q:2}],
    perks:['Low profile','Spotter','Cold blooded']},
   {n:'Close quarters',slots:[
-    {k:'Primary',n:'Breaker-12',t:'Shotgun',i:'shotgun',att:3,st:[['Damage',92],['Range',22],['Handling',70]]},
-    {k:'Secondary',n:'Arc-12',t:'Pistol · 3 attachments',i:'pistol'},
-    {k:'Lethal',n:'Tide mine',t:'Proximity charge',i:'mine',q:2},
-    {k:'Tactical',n:'Stun charge',t:'Concussive · 1.5 s stun',i:'stun',q:3}],
+    {k:'Primary',n:'Breaker-12',t:'Shotgun',att:3,st:[['Damage',92],['Range',22],['Handling',70]]},
+    {k:'Secondary',n:'Arc-12',t:'Pistol · 3 attachments'},
+    {k:'Lethal',n:'Tide mine',t:'Proximity charge',q:2},
+    {k:'Tactical',n:'Stun charge',t:'Concussive · 1.5 s stun',q:3}],
    perks:['Fast hands','Insulated','Overcharge']}
 ];
 const DRIP=[
@@ -74,7 +63,7 @@ const ITEM={};DRIP.forEach(s=>s.items.forEach(it=>ITEM[it.id]={...it,slot:s}));
 const PASS=[[21,'Spray','Zap'],[22,'Shards','300 Stun shards',null,300],[23,'Eyewear','Stinger · Ember','ember'],[24,'Banner','Riptide','riptide'],[25,'Shards','300 Stun shards',null,300],[26,'Kicks','Riptide Runner · Volt','volt'],[27,'Loading screen','Low tide'],[28,'Emote','Static Shuffle remix'],[29,'Shards','500 Stun shards',null,500],[30,'Eyewear','Stinger · Venom','venom'],[40,'Operator','Manta']];
 const STORE=[{id:'ice',p:800},{id:'gilded',p:600},{id:'coldopen',p:500},{id:'reef',p:1200}];
 const OPS=[
-  {id:'torpedo',n:'Torpedo',img:'img/op-torpedo.webp'},
+  {id:'inferno',n:'Inferno',img:'img/op-inferno.webp'},
   {id:'manta',n:'Manta',lock:'Manta unlocks at battle pass tier 40'},
   {id:'static',n:'Static',lock:'Static unlocks at battle pass tier 65'},
   {id:'undertow',n:'Undertow',lock:'Undertow arrives in Season 02'},
@@ -139,7 +128,6 @@ if(!reduce)requestAnimationFrame(frame);
 
 /* ---------------- rendering ---------------- */
 const panel=$('#panel');
-const svgI=k=>`<svg viewBox="0 0 120 40" fill="currentColor" aria-hidden="true">${ICON[k]}</svg>`;
 const shard='<svg><use href="#shard"/></svg>';
 function thumb(it){const s=it.slot;return `<div class="thumb">${s.img?`<img src="${s.img}" alt="" style="${it.f?`filter:${it.f}`:''}">`:`<div class="sw" style="background:${it.sw}"></div>`}</div>`}
 const R={
@@ -149,7 +137,7 @@ const R={
     <div class="pb">${L.slots.map(s=>`
       <button class="slot" data-slot>
         <div><span class="lbl">${s.k}</span><b>${s.n}</b><small>${s.t}</small>${s.att?`<div class="att" title="${s.att} of 5 attachments">${[0,1,2,3,4].map(j=>`<i class="${j<s.att?'on':''}"></i>`).join('')}</div>`:''}</div>
-        <div style="display:grid;justify-items:end;gap:4px">${svgI(s.i)}${s.q?`<span class="x">×${s.q}</span>`:''}</div>
+        ${s.q?`<span class="x">×${s.q}</span>`:''}
         ${s.st?`<div class="mini">${s.st.map(([n,v])=>`<div>${n}<div class="bar"><i style="width:${v}%"></i></div></div>`).join('')}</div>`:''}
       </button>`).join('')}
       <span class="lbl" style="display:block;margin-top:6px">Perks</span>
@@ -163,12 +151,12 @@ const R={
         <button class="card r-${it.r}" data-eq="${it.id}" aria-pressed="${on}">${thumb(it)}${on?'<span class="tag">Equipped</span>':own?'':'<span class="tag lock">Locked</span>'}<div class="meta"><b>${it.n.split(' · ').pop()}</b></div></button>`}).join('')}</div></div>
     </div>`},
   operator(){return `
-    <div class="ph"><div><span class="lbl">Operator file</span><h2>Torpedo</h2></div><span class="chip gold"><span>Legendary</span></span></div>
+    <div class="ph"><div><span class="lbl">Operator file</span><h2>Inferno</h2></div><span class="chip gold"><span>Legendary</span></span></div>
     <div class="pb">
       <div class="ab"><span class="k">Q</span><div><span class="lbl">Tactical</span><b>Static kick</b><p>Slide in a burst of current. Anyone who crosses the wake is stunned for 1.2 s.</p></div></div>
       <div class="ab"><span class="k">Z</span><div><span class="lbl">Ultimate</span><b>Discharge</b><p>Release everything stored in the suit: an 8 m ring that stuns every enemy inside it for 2 s.</p></div></div>
       <div class="ab"><span class="k">—</span><div><span class="lbl">Passive</span><b>Cold blooded</b><p>Immune to your own stuns. Swims 20% faster than other operators.</p></div></div>
-      <p class="lore">A former open-water champion who traded medals for contracts. Torpedo moves like the electric ray they are named for: low, fast, and already gone by the time the shock lands.</p>
+      <p class="lore">A former open-water champion who traded medals for contracts. They took the name Inferno after the first job, and nobody has asked why. Low, fast, and already gone by the time the shock lands.</p>
       <div class="gear"><img src="img/drip-stinger.webp" alt="The Stinger frame: a cobalt blue sculpted eyewear temple with a gold hinge"><div><span class="lbl">Signature eyewear</span><b class="wm" style="font-size:20px;margin:4px 0 6px"><b>S</b>tinger</b><span>From the Sting Rays collection. Cobalt frame, gold hinge.</span></div></div>
     </div>`},
   pass(){return `
@@ -193,12 +181,12 @@ function render(){
   $('#h-shards').textContent=fmt(S.shards);$('#h-tier').textContent=S.tier;$('#h-xp').style.width=S.xp/10+'%';
   const M=MODES[S.mode];$('#m-name').textContent=M.n;$('#m-sub').textContent=`${M.s} · ${M.m}`;
   S.party=S.party.slice(0,M.size-1);
-  $('#party').innerHTML=`<div class="mate in" title="You"><img src="img/op-torpedo.webp" alt="You"></div>`+Array.from({length:M.size-1},(_,i)=>S.party[i]?`<button class="mate in" data-kick="${i}" title="${S.party[i]} · click to remove">${S.party[i].slice(0,2)}</button>`:`<button class="mate" data-inv aria-label="Invite a friend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>`).join('');
+  $('#party').innerHTML=`<div class="mate in" title="You"><img src="img/op-inferno.webp" alt="You"></div>`+Array.from({length:M.size-1},(_,i)=>S.party[i]?`<button class="mate in" data-kick="${i}" title="${S.party[i]} · click to remove">${S.party[i].slice(0,2)}</button>`:`<button class="mate" data-inv aria-label="Invite a friend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>`).join('');
   if(!Q.on)$('#s-l').textContent=`Party ${S.party.length+1} / ${M.size}`;
   save();
 }
 $('#stats').innerHTML=STATS.map(([n,v])=>`<div class="stat">${n}<div class="bar"><i data-w="${v}" style="width:0"></i></div><b>${v}</b></div>`).join('');
-$('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" aria-pressed="${o.id==='torpedo'}"><div class="face">${o.img?`<img src="${o.img}" alt="">`:`<svg viewBox="0 0 66 72"><use href="#bust"/></svg><svg class="lk"><use href="#lock"/></svg>`}</div><span>${o.n}</span></button>`).join('');
+$('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" aria-pressed="${o.id==='inferno'}"><div class="face">${o.img?`<img src="${o.img}" alt="">`:`<svg viewBox="0 0 66 72"><use href="#bust"/></svg><svg class="lk"><use href="#lock"/></svg>`}</div><span>${o.n}</span></button>`).join('');
 
 let tt;function toast(msg){const t=$('#toast');t.firstChild.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
 function go(tab){S.tab=tab;render();sfx.sel()}
