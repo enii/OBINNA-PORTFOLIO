@@ -74,6 +74,9 @@ const OPS=[
    bio:'Named for the ray that glides in silence and strikes from below.',stats:[79,85,72,63],
    sig:'Skim low and leave a charged trail. Anyone crossing it is slowed and revealed.',
    drip:{suit:'img/manta-suit.webp',emote:'img/manta-face.webp'},
+   cw:[{id:'magenta',label:'Magenta',c:'#ff4785'},
+       {id:'blue',label:'Blue',c:'#4d63ff',img:'img/op-manta-blue.webp',vid:'media/manta-blue-idle',
+        drip:{suit:'img/manta-blue-suit.webp',emote:'img/manta-blue-face.webp',kicks:'img/manta-blue-kicks.webp'},names:{magenta:'Riptide Runner · Blue'}}],
    ab:[['Q','Tactical','Glide wake','Skim low across any surface and leave a charged trail for 4 s. Enemies who cross it are slowed and revealed.'],
        ['Z','Ultimate','Wingspan','Unfold a 14 m sonar sweep that marks every enemy in front of you and stuns the closest one for 1.5 s.'],
        ['—','Passive','Deep breath','Holds breath for 30 s and makes no sound underwater.']],
@@ -83,6 +86,10 @@ const OPS=[
   {id:'x',n:'Classified',lock:'Classified. Keep watching the water.'}
 ];
 const OP=()=>OPS.find(o=>o.id===S.op&&!o.lock)||OPS[0];
+/* an operator as they look in the colourway picked for them: portrait, video and drip thumbnails */
+const look=o=>{const c=(o.cw||[]).find(x=>x.id===(S.cw||{})[o.id])||(o.cw||[])[0];
+  return {img:(c&&c.img)||o.img,vid:(c&&c.vid)||o.vid,drip:(c&&c.drip)||o.drip||{},names:(c&&c.names)||{},key:o.id+(c?':'+c.id:''),cw:c&&c.id}};
+const nm=it=>look(OP()).names[it.id]||it.n;   // a drip item's name, as the colourway shows it
 const MODES=[
   {n:'Battle royale',s:'Squads',m:'Saltwater Flats',size:4,cap:100},
   {n:'Zero build',s:'Duos',m:'Saltwater Flats',size:2,cap:100},
@@ -93,7 +100,7 @@ const FRIENDS=['Volt_Kid','Reef_Shark','NoSignal'];
 const TIPS=['Tip: a stunned enemy can’t aim, reload or use abilities for the length of the stun.','Tip: Static kick leaves a charged wake. Slide through doorways to cover your retreat.','Tip: stuns stack duration, not strength. Spread your charges out.','Tip: the Stinger frame cuts glare off open water. You’ll spot swimmers first.'];
 
 /* ---------------- state ---------------- */
-let S={tab:'loadout',op:'inferno',lo:0,mode:0,slot:'eyewear',eq:{eyewear:'cobalt',suit:'abyss',kicks:'magenta',emote:'shuffle',wrap:'deep',banner:'s01'},own:[],claimed:[21,22],tier:23,xp:640,shards:2450,sound:true,started:false,party:[]};
+let S={tab:'loadout',op:'inferno',cw:{},lo:0,mode:0,slot:'eyewear',eq:{eyewear:'cobalt',suit:'abyss',kicks:'magenta',emote:'shuffle',wrap:'deep',banner:'s01'},own:[],claimed:[21,22],tier:23,xp:640,shards:2450,sound:true,started:false,party:[]};
 const DEF=JSON.parse(JSON.stringify(S));
 let saved={};try{saved=JSON.parse(localStorage.getItem('stunned-lobby')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('stunned-lobby',JSON.stringify({...S,started:false}))}catch(e){}};
@@ -131,7 +138,7 @@ const world=$('#world');
 /* ---------------- rendering ---------------- */
 const panel=$('#panel');
 const shard='<svg><use href="#shard"/></svg>';
-function thumb(it){const s=it.slot,src=(OP().drip||{})[s.k]||s.img;return `<div class="thumb">${src?`<img src="${src}" alt="" style="${it.f?`filter:${it.f}`:''}">`:`<div class="sw" style="background:${it.sw}"></div>`}</div>`}
+function thumb(it){const s=it.slot,src=look(OP()).drip[s.k]||s.img;return `<div class="thumb">${src?`<img src="${src}" alt="" style="${it.f?`filter:${it.f}`:''}">`:`<div class="sw" style="background:${it.sw}"></div>`}</div>`}
 const R={
   loadout(){const L=LO[S.lo];return `
     <div class="ph"><div><span class="lbl">Loadout ${S.lo+1}</span><h2>${L.n}</h2></div>
@@ -148,9 +155,9 @@ const R={
   drip(){const cur=DRIP.find(s=>s.k===S.slot);return `
     <div class="ph"><div><span class="lbl">Locker</span><h2>Drip</h2></div><span class="lbl">${Object.keys(S.eq).length} slots</span></div>
     <div class="pb"><div class="grid3">${DRIP.map(s=>{const it=ITEM[S.eq[s.k]];return `
-      <button class="card r-${it.r}" data-pick="${s.k}" aria-pressed="${s.k===S.slot}">${thumb(it)}<div class="meta"><span class="lbl">${s.l}</span><b>${it.n}</b></div></button>`}).join('')}</div>
+      <button class="card r-${it.r}" data-pick="${s.k}" aria-pressed="${s.k===S.slot}">${thumb(it)}<div class="meta"><span class="lbl">${s.l}</span><b>${nm(it)}</b></div></button>`}).join('')}</div>
       <div class="pick"><span class="lbl">${cur.l} · choose a style</span><div class="row3">${cur.items.map(it0=>{const it=ITEM[it0.id],own=owned(it.id),on=S.eq[cur.k]===it.id;return `
-        <button class="card r-${it.r}" data-eq="${it.id}" aria-pressed="${on}">${thumb(it)}${on?'<span class="tag">Equipped</span>':own?'':'<span class="tag lock">Locked</span>'}<div class="meta"><b>${it.n.split(' · ').pop()}</b></div></button>`}).join('')}</div></div>
+        <button class="card r-${it.r}" data-eq="${it.id}" aria-pressed="${on}">${thumb(it)}${on?'<span class="tag">Equipped</span>':own?'':'<span class="tag lock">Locked</span>'}<div class="meta"><b>${nm(it).split(' · ').pop()}</b></div></button>`}).join('')}</div></div>
     </div>`},
   operator(){const o=OP();return `
     <div class="ph"><div><span class="lbl">Operator file</span><h2>${o.n}</h2></div><span class="chip ${o.rc}"><span>${o.r}</span></span></div>
@@ -181,7 +188,7 @@ function render(){
   $('#h-shards').textContent=fmt(S.shards);$('#h-tier').textContent=S.tier;$('#h-xp').style.width=S.xp/10+'%';
   const M=MODES[S.mode];$('#m-name').textContent=M.n;$('#m-sub').textContent=`${M.s} · ${M.m}`;
   S.party=S.party.slice(0,M.size-1);
-  $('#party').innerHTML=`<div class="mate in" title="You"><img src="${OP().img}" alt="You"></div>`+Array.from({length:M.size-1},(_,i)=>S.party[i]?`<button class="mate in" data-kick="${i}" title="${S.party[i]} · click to remove">${S.party[i].slice(0,2)}</button>`:`<button class="mate" data-inv aria-label="Invite a friend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>`).join('');
+  $('#party').innerHTML=`<div class="mate in" title="You"><img src="${look(OP()).img}" alt="You"></div>`+Array.from({length:M.size-1},(_,i)=>S.party[i]?`<button class="mate in" data-kick="${i}" title="${S.party[i]} · click to remove">${S.party[i].slice(0,2)}</button>`:`<button class="mate" data-inv aria-label="Invite a friend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>`).join('');
   if(!Q.on)$('#s-l').textContent=`Party ${S.party.length+1} / ${M.size}`;
   save();
 }
@@ -190,28 +197,41 @@ $('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" ari
 $('#op-count').textContent=`${OPS.filter(o=>!o.lock).length} / ${OPS.length} unlocked`;
 
 /* ---------------- the stage: one operator at a time ---------------- */
-const stage=$('#stage'),V='8';
+const stage=$('#stage'),V='9';
 stage.classList.add('still');
-stage.insertAdjacentHTML('afterbegin',OPS.filter(o=>o.vid).map(o=>`<div class="actor" data-act="${o.id}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
+stage.insertAdjacentHTML('afterbegin',OPS.filter(o=>o.vid).flatMap(o=>(o.cw||[{}]).map(c=>({key:o.id+(c.id?':'+c.id:''),vid:c.vid||o.vid}))).map(o=>`<div class="actor" data-act="${o.key}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
 const actor=id=>$(`.actor[data-act="${id}"]`),vidOf=id=>{const a=actor(id);return a&&a.querySelector('video')};
 const play=v=>{if(!v||!v.play)return;v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})};
-const playMain=()=>play(vidOf(S.op));
-const place=()=>$$('.actor').forEach(a=>a.classList.toggle('main',a.dataset.act===S.op));
+const cur=()=>look(OP()).key;
+const playMain=()=>play(vidOf(cur()));
+const place=()=>$$('.actor').forEach(a=>a.classList.toggle('main',a.dataset.act===cur()));
 
 function showOp(anim){
   const o=OP();
   $$('#roster .op-card').forEach(c=>c.setAttribute('aria-pressed',c.dataset.op===o.id));
   $('#op-name').textContent=o.n;$('#op-role').textContent=o.role;$('#op-bio').textContent=o.bio;
   const c=$('#op-r');c.className='chip '+o.rc;c.firstChild.textContent=o.r;
-  $('#op-sig-n').textContent=o.ab[0][2];$('#op-sig-t').textContent=o.sig;$('#me-img').src=o.img;
+  $('#op-sig-n').textContent=o.ab[0][2];$('#op-sig-t').textContent=o.sig;$('#me-img').src=look(o).img;
+  OPS.forEach(x=>{const im=x.cw&&$(`#roster .op-card[data-op="${x.id}"] img`);if(im)im.src=look(x).img});
+  const cw=$('#op-cw'),on=look(o).cw;cw.hidden=!o.cw;
+  cw.innerHTML=o.cw?`<span class="lbl">Colourway</span><div class="cws">${o.cw.map(c=>`<button class="cwb" data-cw="${c.id}" aria-pressed="${c.id===on}" style="--c:${c.c}"><i></i><span>${c.label}</span></button>`).join('')}</div>`:'';
   $$('#stats .stat').forEach((s,i)=>{const v=o.stats[i],bar=s.querySelector('i');s.querySelector('b').textContent=v;bar.dataset.w=v;if(anim)bar.style.width=v+'%'});
   if(anim){const p=$('.op');p.classList.remove('swap');void p.offsetWidth;p.classList.add('swap')}
 }
 
-function pickOp(id){   // switch operator: the new one fades in over the old
+function swapTo(change){   // the new look fades in over the old one, then the old video stops
+  const old=vidOf(cur());change();const now=vidOf(cur());play(now);place();
+  setTimeout(()=>{if(old&&old!==vidOf(cur()))old.pause()},400);
+}
+function pickOp(id){
   if(id===S.op){sfx.sel();return}
-  const old=vidOf(S.op);S.op=id;play(vidOf(id));place();showOp(true);render();sfx.sel();zap(.06,.3);
-  setTimeout(()=>{if(old&&old!==vidOf(S.op))old.pause()},400);
+  swapTo(()=>{S.op=id});showOp(true);render();sfx.sel();zap(.06,.3);
+}
+function pickCw(id){   // colourway of the operator on stage
+  const o=OP();if(!o.cw||!o.cw.some(c=>c.id===id))return;
+  if(look(o).cw===id){sfx.sel();return}
+  swapTo(()=>{S.cw={...S.cw,[o.id]:id}});showOp(false);render();sfx.sel();zap(.05,.25);
+  toast(`${o.n} · ${o.cw.find(c=>c.id===id).label}`);
 }
 
 let tt;function toast(msg){const t=$('#toast');t.firstChild.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
@@ -254,9 +274,10 @@ document.addEventListener('click',e=>{
   else if(d.slot!==undefined){sfx.sel();}
   else if(d.pick){S.slot=d.pick;render();sfx.sel()}
   else if(d.eq){const it=ITEM[d.eq];if(!owned(it.id)){sfx.no();toast(it.lock==='Store'?'Available in the store':`Unlocks at ${it.lock.toLowerCase()}`);return}
-    S.eq[it.slot.k]=it.id;render();sfx.sel();zap();toast(`${it.n} equipped`)}
+    S.eq[it.slot.k]=it.id;render();sfx.sel();zap();toast(`${nm(it)} equipped`)}
   else if(d.claim){const p=PASS.find(x=>x[0]==d.claim);S.claimed.push(p[0]);if(p[3])S.own.push(p[3]);if(p[4])S.shards+=p[4];render();sfx.coin();toast(`Claimed: ${p[2]}`)}
   else if(d.buy){const s=STORE.find(x=>x.id===d.buy);if(S.shards<s.p){sfx.no();toast('Not enough Stun shards');return}S.shards-=s.p;S.own.push(s.id);render();sfx.coin();toast(`${ITEM[s.id].n} is yours. Equip it in Drip.`)}
+  else if(d.cw)pickCw(d.cw);
   else if(d.op){const o=OPS.find(x=>x.id===d.op);if(o.lock){sfx.no();b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');toast(o.lock)}else pickOp(o.id)}
   else if(d.inv!==undefined){const f=FRIENDS.find(n=>!S.party.includes(n));if(f){S.party.push(f);render();sfx.sel();toast(`${f} joined the party`)}}
   else if(d.kick){const n=S.party.splice(+d.kick,1)[0];render();sfx.no();toast(`${n} left the party`)}
@@ -282,6 +303,8 @@ function boot(data){
   S.eq={...DEF.eq,...(S.eq&&typeof S.eq==='object'?S.eq:{})};for(const k in DEF.eq)if(!ITEM[S.eq[k]]||ITEM[S.eq[k]].slot.k!==k)S.eq[k]=DEF.eq[k];
   ['own','claimed','party'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[...DEF[k]]});
   if(!OPS.some(o=>o.id===S.op&&!o.lock))S.op=DEF.op;
+  if(!S.cw||typeof S.cw!=='object'||Array.isArray(S.cw))S.cw={};
+  for(const k of Object.keys(S.cw)){const o=OPS.find(x=>x.id===k);if(!o||!o.cw||!o.cw.some(c=>c.id===S.cw[k]))delete S.cw[k]}
   if(!TABS.includes(S.tab))S.tab='loadout';if(!DRIP.some(s=>s.k===S.slot))S.slot='eyewear';
   S.lo=Math.abs(S.lo|0)%LO.length;S.mode=Math.abs(S.mode|0)%MODES.length;
   ['tier','xp','shards'].forEach(k=>{if(!Number.isFinite(S[k]))S[k]=DEF[k]});S.sound=S.sound!==false;S.started=true;

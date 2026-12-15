@@ -111,6 +111,15 @@ img{max-width:100%;display:block}
 .name{margin:0;font:800 min(19.5cqw,11vh,112px)/.86 var(--fd);white-space:nowrap;text-transform:uppercase;letter-spacing:-.01em;color:#fff}
 .role{margin:-4px 0 0;font:700 clamp(17px,1.4vw,21px)/1.2 var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--volt)}
 .bio{margin:0;max-width:34ch;font:500 17px/1.4 var(--fb);color:var(--mute)}
+/* colourway picker, shown for operators that have more than one */
+.cw{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cw[hidden]{display:none}
+.cws{display:flex;gap:8px}
+.cwb{display:inline-flex;align-items:center;gap:9px;height:34px;padding:0 14px 0 10px;font:700 14px/1 var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:rgba(255,255,255,.04);border:1px solid var(--line);transform:skewX(-12deg);transition:color .2s,border-color .2s,background .2s}
+.cwb>*{transform:skewX(12deg)}
+.cwb i{width:14px;height:14px;background:var(--c);box-shadow:0 0 10px var(--c)}
+.cwb:hover{color:#fff;border-color:var(--line2)}
+.cwb[aria-pressed=true]{color:#fff;border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
 .stats{display:grid;gap:10px;max-width:330px}
 .stat{display:grid;grid-template-columns:96px minmax(0,1fr) 30px;align-items:center;gap:10px;font:600 14px/1 var(--fb);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .stat b{font:700 16px/1 var(--fb);color:var(--ink);text-align:right}
@@ -386,6 +395,7 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
     <h1 class="name" id="op-name">Inferno</h1>
     <p class="role" id="op-role">Disruptor · Close quarters</p>
     <p class="bio" id="op-bio">Named for what the shock leaves behind: scorch marks and silence.</p>
+    <div class="cw" id="op-cw" hidden></div>
     <div class="stats" id="stats"></div>
     <div class="sig"><span class="k">Q</span><div><b id="op-sig-n">Static kick</b><span id="op-sig-t">Slide in a burst of current. Anyone crossing the wake is stunned.</span></div></div>
   </section>
@@ -426,6 +436,6 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
 <div class="cover" id="load" aria-hidden="true"><div class="load"><span class="lbl" id="l-mode">Battle royale · Squads</span><h3 id="l-map">Saltwater Flats</h3><div class="bar"><i id="l-bar" style="width:0"></i></div><p id="l-tip">Tip: a stunned enemy can't aim, reload or use abilities for the length of the stun.</p></div></div>
 <div class="cover" id="sum" aria-hidden="true"><div class="sum"><span class="lbl">Match complete</span><h3 id="u-place">Placed #3</h3><dl><div><dt>Stuns</dt><dd id="u-stun">7</dd></div><div><dt>Eliminations</dt><dd id="u-elim">4</dd></div><div><dt>XP earned</dt><dd>+420</dd></div></dl><button class="ready" id="u-go"><span>Back to lobby</span></button></div></div>
 
-<script src="lobby.js?v=8"></script>
+<script src="lobby.js?v=9"></script>
 </body>
 </html>
