@@ -53,9 +53,9 @@ const DRIP=[
     {id:'cobalt',n:'Stinger · Cobalt',r:'leg'},
     {id:'ember',n:'Stinger · Ember',r:'epi',f:'hue-rotate(165deg) saturate(1.3)',lock:'Battle pass tier 23'},
     {id:'venom',n:'Stinger · Venom',r:'epi',f:'hue-rotate(255deg) saturate(1.5)',lock:'Battle pass tier 30'}]},
-  {k:'suit',l:'Suit',img:'img/drip-suit.webp',items:[
-    {id:'abyss',n:'Neoprene Mk II · Abyss',r:'epi'},
-    {id:'reef',n:'Neoprene Mk II · Reef',r:'epi',f:'sepia(.6) hue-rotate(140deg) saturate(2.6) brightness(1.1)',lock:'Store'}]},
+  {k:'suit',l:'Outfit',img:'img/drip-suit.webp',items:[
+    {id:'abyss',n:'Stinger Fit · Abyss',r:'epi'},
+    {id:'reef',n:'Stinger Fit · Reef',r:'epi',f:'sepia(.6) hue-rotate(140deg) saturate(2.6) brightness(1.1)',lock:'Store'}]},
   {k:'kicks',l:'Kicks',img:'img/drip-kicks.webp',items:[
     {id:'magenta',n:'Riptide Runner · Magenta',r:'epi'},
     {id:'volt',n:'Riptide Runner · Volt',r:'rar',f:'hue-rotate(110deg) saturate(1.5)',lock:'Battle pass tier 26'},

@@ -257,14 +257,14 @@ A character select and lobby screen for STUNNED, a Stinger game, at `/stunned/` 
 ```
 stunned/index.html                  the page and its styles
 stunned/lobby.js                    the data (loadouts, drip, battle pass, store) and everything interactive
-stunned/media/stun-idle.mp4         the idle loop (the dark re-render, converted from .mov to H.264, colours untouched)
+stunned/media/stun-idle.mp4         the idle loop (the 2 s FitFight idle played three times, so the restart comes every 6 s; near-black lifted to true black)
 stunned/media/stun-idle.webm        the same loop as WebM
 stunned/media/stun-idle-poster.jpg  the still shown before it plays
 stunned/img/                        the roster portrait and drip thumbnails, cut from the loop and the Sting Rays render
 stunned/fonts/                      Sterion (the STINGER wordmark and ZS monogram only), Tomato Grotesk, Barlow Condensed
 ```
 
-The magenta is `--volt` (text and lines) and `--fill` (buttons) at the top of the styles in `index.html`. To replace the character, overwrite the three files in `stunned/media/` (1920 × 1080 on black, character centred, feet about 90% of the way down, so the floor ring lines up). Browsers can't all play HEVC `.mov` files, so convert first: `ffmpeg -i loop.mov -vf "scale=in_range=full:out_range=tv,format=yuv420p" -c:v libx264 -crf 18 -movflags +faststart -an stun-idle.mp4`.
+The magenta is `--volt` (text and lines) and `--fill` (buttons) at the top of the styles in `index.html`. To replace the character, overwrite the three files in `stunned/media/` (1920 × 1080 on black, character centred, feet about 90% of the way down, so the floor ring lines up). The clip should end on the frame just before its first one so it loops without a jump. Browsers can't all play HEVC `.mov` files, so convert first: `ffmpeg -stream_loop 2 -i loop.mp4 -vf "colorlevels=rimin=0.02:gimin=0.02:bimin=0.02,scale=1920:1080,format=yuv420p" -c:v libx264 -crf 19 -movflags +faststart -an stun-idle.mp4` (drop `-stream_loop 2` for a clip that is already several seconds long; for a full-range `.mov`, add `scale=in_range=full:out_range=tv` first).
 
 ## Fonts
 
