@@ -35,18 +35,13 @@ img{max-width:100%;display:block}
 .lbl{font:600 13px/1.2 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .r-leg{--r:var(--leg)}.r-epi{--r:var(--epi)}.r-rar{--r:var(--rar)}.r-unc{--r:var(--unc)}
 
-/* ---------- the stage: operator idle loops and the floor ring ---------- */
+/* ---------- the stage: operator idle loops ---------- */
 .world{position:fixed;inset:0;overflow:hidden;container-type:size;background:#000}
 .stage{position:absolute;left:50%;bottom:2%;height:90vh;width:calc(90vh*1.7778);height:90cqh;width:calc(90cqh*1.7778);transform:translateX(-50%)}
 .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .actor{position:absolute;inset:0;opacity:0;transition:opacity .35s}
 .actor.main{opacity:1}
 .stage.still .actor{transition:none}
-.glow{position:absolute;left:49.6%;top:90%;width:46%;height:16%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(227,38,107,.32),rgba(140,80,255,.12) 55%,transparent)}
-.ring{position:absolute;left:49.6%;top:89.6%;width:30%;transform:translate(-50%,-50%);overflow:visible}
-.ring ellipse{fill:none}
-.ring .r2{stroke:url(#rg);stroke-width:1;opacity:.55}
-.ring .r3{stroke:url(#rb);stroke-width:5;opacity:.5}
 .shade{position:absolute;inset:0;pointer-events:none;background:
   linear-gradient(90deg,rgba(6,4,12,.92),rgba(6,4,12,.55) 22%,transparent 40%,transparent 60%,rgba(6,4,12,.55) 76%,rgba(6,4,12,.92)),
   linear-gradient(180deg,rgba(6,4,12,.75),transparent 16%,transparent 78%,rgba(6,4,12,.85)),
@@ -342,15 +337,6 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
 
 <div class="world" id="world">
   <div class="stage" id="stage">
-    <div class="glow"></div>
-    <svg class="ring" viewBox="0 0 400 80" aria-hidden="true">
-      <defs>
-        <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4785" stop-opacity=".05"/><stop offset=".6" stop-color="#ff4785" stop-opacity=".95"/></linearGradient>
-        <linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c95ff" stop-opacity="0"/><stop offset="1" stop-color="#7c95ff" stop-opacity=".6"/></linearGradient>
-      </defs>
-      <ellipse class="r3" cx="200" cy="40" rx="188" ry="33"/>
-      <ellipse class="r2" cx="200" cy="40" rx="166" ry="27"/>
-    </svg>
   </div>
   <div class="shade"></div>
 </div>
