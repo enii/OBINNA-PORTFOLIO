@@ -257,7 +257,7 @@ A character select and lobby screen for STUNNED, a Stinger game, at `/stunned/` 
 ```
 stunned/index.html                  the page and its styles
 stunned/lobby.js                    the data (loadouts, drip, battle pass, store) and everything interactive
-stunned/media/stun-idle.*           Inferno's idle loop (.mp4, .webm and the -poster.jpg still): the 2 s FitFight RibCuff idle played three times, so the restart comes every 6 s; near-black lifted to true black
+stunned/media/stun-idle.*           Inferno's idle loop (.mp4, .webm and the -poster.jpg still): the 2 s FitFight SweatSet Flames idle (v13) played three times, so the restart comes every 6 s; near-black lifted to true black
 stunned/media/manta-idle.*          Manta's idle loop, made the same way from the FitFight Turtleneck idle
 stunned/media/manta-blue-idle.*     Manta's blue colourway, from the FitFight Turtleneck Blue idle
 stunned/img/                        roster portraits (op-*.webp) and drip thumbnails (Manta's are manta-*.webp, the blue colourway's manta-blue-*.webp), cut from the loops and the Sting Rays render
