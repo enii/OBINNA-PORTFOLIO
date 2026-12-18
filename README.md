@@ -257,9 +257,9 @@ A character select and lobby screen for STUNNED, a Stinger game, at `/stunned/` 
 ```
 stunned/index.html                  the page and its styles
 stunned/lobby.js                    the data (loadouts, drip, battle pass, store) and everything interactive
-stunned/media/stun-idle.*           Inferno's idle loop (.mp4, .webm and the -poster.jpg still): the 2 s FitFight SweatSet Flames idle (v13) played three times, so the restart comes every 6 s; near-black lifted to true black
-stunned/media/manta-idle.*          Manta's idle loop, made the same way from the FitFight Turtleneck idle
-stunned/media/manta-blue-idle.*     Manta's blue colourway, from the FitFight Turtleneck Blue idle
+stunned/media/stun-idle.*           Inferno's idle loop (.mp4, .webm and the -poster.jpg still): the 5.9 s FitFight Inferno SweatSet Flames loop (v22), used as it is; near-black lifted to true black
+stunned/media/manta-idle.*          Manta's idle loop: the 2 s FitFight Turtleneck TintLens idle (v23) played three times, so the restart comes every 6 s
+stunned/media/manta-blue-idle.*     Manta's blue colourway, made the same way from the FitFight TurtleneckBlue TintLens idle (v24)
 stunned/media/frost-idle.*          Frost's idle loop, from the FitFight HockeyDenim Goggles idle (v18)
 stunned/img/                        roster portraits (op-*.webp) and outfit and emote thumbnails (Manta's are manta-*.webp, the blue colourway's manta-blue-*.webp, Frost's frost-*.webp), cut from the loops; item-*.webp are renders of the 3D items
 stunned/models/                     the 3D items: glasses, sneakers and slides (each a glTF .json with its geometry embedded), and the sneaker's white and blue-flame textures (the right shoe only: the source file's left shoe is dropped when converting, with `DROP=Sneaker_L`)
