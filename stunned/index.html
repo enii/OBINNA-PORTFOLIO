@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stunned lobby</title>
-<meta name="claude:search" content="A video game lobby and character select screen for STUNNED, a Stinger game. Two operators idle on a dark stage: the one you pick stands centre and the other waits in the corner, swapping in with a click. Around them you pick loadouts, equip drip from the locker, claim battle pass tiers, shop and ready up for matchmaking. Dark shooter and battle royale menu styling with a magenta accent.">
+<meta name="claude:search" content="A video game lobby and character select screen for STUNNED, a Stinger game. Pick an operator (Inferno, Manta or Frost) and they idle on a dark stage, with the menu colours following them. Eyewear and sneakers in the locker are 3D models you can open and turn around before equipping. Around them you pick loadouts, equip drip from the locker, claim battle pass tiers, shop and ready up for matchmaking. Dark shooter and battle royale menu styling with a magenta accent.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='60,2 14,58 46,58 36,98 86,38 54,38 66,2' fill='%23ff4785'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Tomato;src:url(fonts/TomatoGrotesk-ExtraBold.woff2) format("woff2");font-weight:800;font-display:swap}
@@ -193,7 +193,58 @@ img{max-width:100%;display:block}
 .gear img{width:120px;height:72px;object-fit:cover}
 .gear b{display:block;font:700 17px/1.1 var(--fb);text-transform:uppercase}
 .gear span{font:500 14px/1.3 var(--fb);color:var(--mute)}
-.gear b.wm{font:italic 400 20px/1 var(--fl)}.gear .wm b{display:inline;font:inherit;color:var(--volt)}
+
+/* ---------- 3D items: renders in the cards, a 3D button, and the inspect view ---------- */
+.thumb img.r3d{object-fit:contain;padding:4% 6%}
+.itw{position:relative;display:grid;container-type:inline-size}
+.itw .v3d{top:calc(62.5cqw - 32px)}
+.v3d{position:absolute;top:6px;right:6px;z-index:2;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;font:700 12px/1 var(--fb);letter-spacing:.08em;color:#fff;background:rgba(6,4,12,.74);border:1px solid var(--line2);transform:skewX(-12deg);transition:background .15s,border-color .15s}
+.v3d>*{transform:skewX(12deg)}
+.v3d svg{width:14px;height:14px}
+.v3d:hover,.v3d:focus-visible{background:var(--fill);border-color:var(--fill)}
+.card:has(>.v3d){container-type:inline-size}.card>.v3d{top:calc(62.5cqw - 32px)}
+.gear{position:relative}.gear .v3d{top:auto;right:auto;left:16px;bottom:16px}
+.gear{grid-template-columns:132px minmax(0,1fr)}
+.gear img{width:132px;height:82px;object-fit:contain;padding:4px;background:radial-gradient(120% 90% at 50% 110%,color-mix(in srgb,var(--r,#888) 50%,transparent),rgba(10,7,20,.9) 70%)}
+.gear>div{display:grid;justify-items:start;gap:3px}
+.insp.cover{display:block;padding:0;z-index:38;background:radial-gradient(50% 55% at calc(50% + min(16vw,210px)) 52%,color-mix(in srgb,var(--fill) 22%,transparent),transparent 72%),var(--bg)}
+.insp.cover.on{transition:opacity .25s,visibility 0s}
+.insp #i-cv,.insp #i-img{position:absolute;top:0;left:min(32vw,420px);width:calc(100% - min(32vw,420px));height:100%;display:block}
+.insp #i-cv{cursor:grab;touch-action:none;outline:none}
+.insp #i-cv:active{cursor:grabbing}
+.insp #i-img{object-fit:contain;padding:12vh 6vw}
+.insp [hidden]{display:none!important}
+.i-info{position:absolute;left:max(clamp(16px,2vw,32px),env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);width:min(30vw,380px);display:grid;gap:12px;justify-items:start;z-index:1}
+.i-info .lbl{color:var(--volt)}
+.i-info h3{margin:0;font:800 clamp(34px,3.4vw,52px)/.92 var(--fd);text-transform:uppercase;text-wrap:balance}
+.i-info p{margin:0;font:500 17px/1.4 var(--fb);color:var(--mute)}
+.chip.it{background:var(--r);color:#fff;border:0}
+.i-vars{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+.iv{position:relative;width:84px;aspect-ratio:16/10;background:radial-gradient(120% 90% at 50% 110%,color-mix(in srgb,var(--r,#888) 50%,transparent),rgba(10,7,20,.9) 70%);border:1px solid var(--line);transition:border-color .15s}
+.iv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6%}
+.iv:hover{border-color:var(--line2)}
+.iv[aria-pressed=true]{border-color:var(--volt);box-shadow:inset 0 0 0 1px var(--volt)}
+.iv .lk{position:absolute;top:4px;right:4px;width:12px;height:12px;color:var(--ink)}
+.i-eq{min-height:52px;padding:0 26px;font:700 italic 22px/1 var(--fb);letter-spacing:.04em;text-transform:uppercase;background:var(--fill);color:#fff;transform:skewX(-12deg);transition:background .15s}
+.i-eq>span{display:inline-block;transform:skewX(12deg)}
+.i-eq:hover:not([disabled]){background:var(--hot)}
+.i-eq[disabled]{min-height:44px;background:rgba(255,255,255,.08);color:var(--mute);font-style:normal;font-size:16px;cursor:default}
+.i-x{position:absolute;top:clamp(14px,2.2vh,26px);right:max(clamp(16px,2vw,32px),env(safe-area-inset-right,0px));z-index:2;display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 8px 0 14px;font:700 15px/1 var(--fb);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line2)}
+.i-x:hover{border-color:var(--volt);color:var(--volt)}
+.i-hint,.i-load{position:absolute;left:min(32vw,420px);right:0;margin:0;text-align:center;font:600 13px/1.3 var(--fb);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);pointer-events:none}
+.i-hint{bottom:clamp(14px,3vh,30px)}
+.i-hint .ht{display:none}@media (pointer:coarse){.i-hint .hm{display:none}.i-hint .ht{display:inline}}
+.i-load{top:50%;color:var(--mute);font-size:15px}
+@media (max-width:760px){
+  .insp.cover{display:flex;flex-direction:column;overflow:auto;background:radial-gradient(70% 40% at 50% 30%,color-mix(in srgb,var(--fill) 22%,transparent),transparent 72%),var(--bg)}
+  .insp #i-cv,.insp #i-img{position:relative;inset:auto;flex:1 0 auto;width:100%;height:max(260px,44svh)}
+  .insp #i-img{padding:60px 10vw 10px}
+  .i-hint{position:relative;inset:auto;order:2;padding:0 16px 10px}
+  .i-load{left:0;top:calc(28px + 22svh)}
+  .i-info{position:relative;inset:auto;order:3;transform:none;width:auto;padding:0 16px max(18px,env(safe-area-inset-bottom,0px))}
+  .i-info h3{font-size:34px}
+  .i-eq{min-height:48px;font-size:20px}
+}
 
 .season{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:end;margin-bottom:14px}
 .season .big{grid-row:span 2;font:800 64px/.8 var(--fd);color:var(--volt)}
@@ -352,6 +403,7 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
     <symbol id="shard" viewBox="0 0 24 24"><polygon points="12,1 21,9 12,23 3,9" fill="#ff4785"/><polygon points="12,1 21,9 12,11 3,9" fill="#ffb3cd"/><polygon points="12,11 21,9 12,23" fill="#b0124f"/></symbol>
     <symbol id="lt" viewBox="0 0 16 16"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
     <symbol id="rt" viewBox="0 0 16 16"><path d="m6 2 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <symbol id="cube" viewBox="0 0 16 16"><path d="M8 1.5 14 4.8v6.4L8 14.5 2 11.2V4.8Z M2 4.8l6 3.3 6-3.3M8 8.1v6.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
     <symbol id="lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="8" rx="1" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="bust" viewBox="0 0 66 72"><circle cx="33" cy="22" r="13" fill="currentColor"/><path d="M4 72c2-20 13-30 29-30s27 10 29 30Z" fill="currentColor"/><text x="33" y="28" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="16" fill="#0c0918">?</text></symbol>
   </defs>
@@ -440,10 +492,25 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span></span></div>
 
+<div class="cover insp" id="insp" role="dialog" aria-modal="true" aria-labelledby="i-name" aria-hidden="true">
+  <canvas id="i-cv" aria-label="3D view of the item: drag to turn it, scroll or pinch to zoom, double-click to reset"></canvas>
+  <img id="i-img" alt="" hidden>
+  <p class="i-load" id="i-load" aria-live="polite">Loading 3D model…</p>
+  <p class="i-hint"><span class="hm">Drag to turn · Scroll to zoom · Double-click to reset</span><span class="ht">Drag to turn · Pinch to zoom</span></p>
+  <div class="i-info">
+    <span class="lbl" id="i-slot">Eyewear · Inspect</span>
+    <h3 id="i-name">STUN Shades</h3>
+    <span class="chip it" id="i-r"><span>Epic</span></span>
+    <p id="i-d"></p>
+    <div class="i-vars" id="i-vars"></div>
+    <button class="i-eq" id="i-eq"><span>Equip</span></button>
+  </div>
+  <button class="i-x" id="i-x"><span>Back</span><span class="k">Esc</span></button>
+</div>
 <div class="cover" id="found" aria-hidden="true"><div class="found">Match found<small id="f-sub">Battle royale · Squads</small></div></div>
 <div class="cover" id="load" aria-hidden="true"><div class="load"><span class="lbl" id="l-mode">Battle royale · Squads</span><h3 id="l-map">Saltwater Flats</h3><div class="bar"><i id="l-bar" style="width:0"></i></div><p id="l-tip">Tip: a stunned enemy can't aim, reload or use abilities for the length of the stun.</p></div></div>
 <div class="cover" id="sum" aria-hidden="true"><div class="sum"><span class="lbl">Match complete</span><h3 id="u-place">Placed #3</h3><dl><div><dt>Stuns</dt><dd id="u-stun">7</dd></div><div><dt>Eliminations</dt><dd id="u-elim">4</dd></div><div><dt>XP earned</dt><dd>+420</dd></div></dl><button class="ready" id="u-go"><span>Back to lobby</span></button></div></div>
 
-<script src="lobby.js?v=12"></script>
+<script src="lobby.js?v=13"></script>
 </body>
 </html>

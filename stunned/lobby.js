@@ -38,17 +38,17 @@ const LO=[
    perks:['Fast hands','Insulated','Overcharge']}
 ];
 const DRIP=[
-  {k:'eyewear',l:'Eyewear',img:'img/drip-stinger.webp',items:[
-    {id:'cobalt',n:'Stinger · Cobalt',r:'leg'},
-    {id:'ember',n:'Stinger · Ember',r:'epi',f:'hue-rotate(165deg) saturate(1.3)',lock:'Battle pass tier 23'},
-    {id:'venom',n:'Stinger · Venom',r:'epi',f:'hue-rotate(255deg) saturate(1.5)',lock:'Battle pass tier 30'}]},
+  {k:'eyewear',l:'Eyewear',items:[
+    {id:'shades',n:'STUN Shades · Cobalt',r:'epi',m:'glasses',img:'img/item-shades.webp',d:'Wraparound sport shades. Cobalt frame, smoked lenses.'},
+    {id:'goggles',n:'STUN Goggles · Ice',r:'leg',m:'goggles',img:'img/item-goggles.webp',d:'Low-profile race goggles with an ice-blue lens and a split strap.'},
+    {id:'ember',n:'STUN Shades · Ember',r:'epi',m:'glasses',mat:{Glasses_Frame:'#d4521c'},img:'img/item-shades-ember.webp',lock:'Battle pass tier 23',d:'The Cobalt shades with a burnt-orange frame.'}]},
   {k:'suit',l:'Outfit',img:'img/drip-suit.webp',items:[
     {id:'abyss',n:'Stinger Fit · Abyss',r:'epi'},
     {id:'reef',n:'Stinger Fit · Reef',r:'epi',f:'sepia(.6) hue-rotate(140deg) saturate(2.6) brightness(1.1)',lock:'Store'}]},
-  {k:'kicks',l:'Kicks',img:'img/drip-kicks.webp',items:[
-    {id:'magenta',n:'Riptide Runner · Magenta',r:'epi'},
-    {id:'volt',n:'Riptide Runner · Volt',r:'rar',f:'hue-rotate(110deg) saturate(1.5)',lock:'Battle pass tier 26'},
-    {id:'ice',n:'Riptide Runner · Ice',r:'rar',f:'hue-rotate(205deg) saturate(1.2)',lock:'Store'}]},
+  {k:'kicks',l:'Kicks',items:[
+    {id:'white',n:'STUN Runner · White',r:'epi',m:'sneakers',img:'img/item-runner-white.webp',d:'Chunky trail runners on a lugged sole. All white, with tonal flames.'},
+    {id:'flame',n:'STUN Runner · Blue Flame',r:'leg',m:'sneakers',tex:{Sneaker_L:'models/sneaker-l-flame.jpg',Sneaker_R:'models/sneaker-r-flame.jpg'},img:'img/item-runner-flame.webp',d:'A navy upper with blue flames climbing out of the sole.'},
+    {id:'ice',n:'STUN Runner · Ice',r:'rar',m:'sneakers',mat:{Sneaker_L:'#a8d6ff',Sneaker_R:'#a8d6ff'},img:'img/item-runner-ice.webp',lock:'Store',d:'The White runners dipped in pale ice blue.'}]},
   {k:'emote',l:'Emote',img:'img/drip-face.webp',items:[
     {id:'shuffle',n:'Static Shuffle',r:'rar'},
     {id:'coldopen',n:'Cold Open',r:'unc',f:'grayscale(1) contrast(1.3)',lock:'Store'}]},
@@ -60,7 +60,7 @@ const DRIP=[
     {id:'riptide',n:'Riptide',r:'rar',sw:'linear-gradient(160deg,#0f4c5c,#1fa3a3)',lock:'Battle pass tier 24'}]}
 ];
 const ITEM={};DRIP.forEach(s=>s.items.forEach(it=>ITEM[it.id]={...it,slot:s}));
-const PASS=[[21,'Spray','Zap'],[22,'Shards','300 Stun shards',null,300],[23,'Eyewear','Stinger · Ember','ember'],[24,'Banner','Riptide','riptide'],[25,'Shards','300 Stun shards',null,300],[26,'Kicks','Riptide Runner · Volt','volt'],[27,'Loading screen','Low tide'],[28,'Emote','Static Shuffle remix'],[29,'Shards','500 Stun shards',null,500],[30,'Eyewear','Stinger · Venom','venom'],[40,'Operator','Static']];
+const PASS=[[21,'Spray','Zap'],[22,'Shards','300 Stun shards',null,300],[23,'Eyewear','STUN Shades · Ember','ember'],[24,'Banner','Riptide','riptide'],[25,'Shards','300 Stun shards',null,300],[26,'Spray','Cold snap'],[27,'Loading screen','Low tide'],[28,'Emote','Static Shuffle remix'],[29,'Shards','500 Stun shards',null,500],[30,'Emote','Deep freeze'],[40,'Operator','Static']];
 const STORE=[{id:'ice',p:800},{id:'gilded',p:600},{id:'coldopen',p:500},{id:'reef',p:1200}];
 /* the lobby's accent colour for each operator: text and lines, the darker end of gradients, buttons, button hover */
 const TINT={
@@ -81,7 +81,7 @@ const OPS=[
    drip:{suit:'img/manta-suit.webp',emote:'img/manta-face.webp'},
    cw:[{id:'magenta',label:'Magenta',c:'#ff4785'},
        {id:'blue',label:'Blue',c:'#4d63ff',tint:'indigo',img:'img/op-manta-blue.webp',vid:'media/manta-blue-idle',
-        drip:{suit:'img/manta-blue-suit.webp',emote:'img/manta-blue-face.webp',kicks:'img/manta-blue-kicks.webp'},names:{magenta:'Riptide Runner · Blue'}}],
+        drip:{suit:'img/manta-blue-suit.webp',emote:'img/manta-blue-face.webp'}}],
    ab:[['Q','Tactical','Glide wake','Skim low across any surface and leave a charged trail for 4 s. Enemies who cross it are slowed and revealed.'],
        ['Z','Ultimate','Wingspan','Unfold a 14 m sonar sweep that marks every enemy in front of you and stuns the closest one for 1.5 s.'],
        ['—','Passive','Deep breath','Holds breath for 30 s and makes no sound underwater.']],
@@ -89,8 +89,8 @@ const OPS=[
   {id:'frost',n:'Frost',img:'img/op-frost.webp',vid:'media/frost-idle',tint:'ice',r:'Rare',rc:'rare',role:'Controller · Mid range',
    bio:'Named for the cold that follows the shock: everything slows, then stops.',stats:[72,76,90,68],
    sig:'Throw a charge that frosts the ground. Anyone who steps on it is stunned.',
-   drip:{suit:'img/frost-suit.webp',emote:'img/frost-face.webp',kicks:'img/frost-kicks.webp'},
-   names:{abyss:'Stun Racing Jersey',magenta:'Riptide Runner · White'},
+   drip:{suit:'img/frost-suit.webp',emote:'img/frost-face.webp'},
+   names:{abyss:'Stun Racing Jersey'},
    ab:[['Q','Tactical','Flash freeze','Throw a charge that frosts a 5 m patch of ground for 4 s. Enemies who step on it are stunned for 1 s.'],
        ['Z','Ultimate','Whiteout','Drop the temperature around you: a 10 m storm that slows every enemy inside it by 40% for 6 s.'],
        ['—','Passive','Thick skin','Shakes off stuns 30% faster than other operators.']],
@@ -110,10 +110,10 @@ const MODES=[
   {n:'Ranked',s:'Trios',m:'Saltwater Flats',size:3,cap:99}
 ];
 const FRIENDS=['Volt_Kid','Reef_Shark','NoSignal'];
-const TIPS=['Tip: a stunned enemy can’t aim, reload or use abilities for the length of the stun.','Tip: Static kick leaves a charged wake. Slide through doorways to cover your retreat.','Tip: stuns stack duration, not strength. Spread your charges out.','Tip: the Stinger frame cuts glare off open water. You’ll spot swimmers first.'];
+const TIPS=['Tip: a stunned enemy can’t aim, reload or use abilities for the length of the stun.','Tip: Static kick leaves a charged wake. Slide through doorways to cover your retreat.','Tip: stuns stack duration, not strength. Spread your charges out.','Tip: STUN Shades cut the glare off open water. You’ll spot swimmers first.'];
 
 /* ---------------- state ---------------- */
-let S={tab:'loadout',op:'inferno',cw:{},lo:0,mode:0,slot:'eyewear',eq:{eyewear:'cobalt',suit:'abyss',kicks:'magenta',emote:'shuffle',wrap:'deep',banner:'s01'},own:[],claimed:[21,22],tier:23,xp:640,shards:2450,sound:true,started:false,party:[]};
+let S={tab:'loadout',op:'inferno',cw:{},lo:0,mode:0,slot:'eyewear',eq:{eyewear:'shades',suit:'abyss',kicks:'white',emote:'shuffle',wrap:'deep',banner:'s01'},own:[],claimed:[21,22],tier:23,xp:640,shards:2450,sound:true,started:false,party:[]};
 const DEF=JSON.parse(JSON.stringify(S));
 let saved={};try{saved=JSON.parse(localStorage.getItem('stunned-lobby')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('stunned-lobby',JSON.stringify({...S,started:false}))}catch(e){}};
@@ -151,7 +151,8 @@ const world=$('#world');
 /* ---------------- rendering ---------------- */
 const panel=$('#panel');
 const shard='<svg><use href="#shard"/></svg>';
-function thumb(it){const s=it.slot,src=look(OP()).drip[s.k]||s.img;return `<div class="thumb">${src?`<img src="${src}" alt="" style="${it.f?`filter:${it.f}`:''}">`:`<div class="sw" style="background:${it.sw}"></div>`}</div>`}
+const v3d=(it,cls='')=>it.m?`<button class="v3d${cls}" data-view="${it.id}" aria-label="View ${nm(it)} in 3D"><svg><use href="#cube"/></svg><span>3D</span></button>`:'';
+function thumb(it){const s=it.slot,src=it.img||look(OP()).drip[s.k]||s.img;return `<div class="thumb">${it.img?`<img class="r3d" src="${src}" alt="">`:src?`<img src="${src}" alt="" style="${it.f?`filter:${it.f}`:''}">`:`<div class="sw" style="background:${it.sw}"></div>`}</div>`}
 const R={
   loadout(){const L=LO[S.lo];return `
     <div class="ph"><div><span class="lbl">Loadout ${S.lo+1}</span><h2>${L.n}</h2></div>
@@ -170,14 +171,14 @@ const R={
     <div class="pb"><div class="grid3">${DRIP.map(s=>{const it=ITEM[S.eq[s.k]];return `
       <button class="card r-${it.r}" data-pick="${s.k}" aria-pressed="${s.k===S.slot}">${thumb(it)}<div class="meta"><span class="lbl">${s.l}</span><b>${nm(it)}</b></div></button>`}).join('')}</div>
       <div class="pick"><span class="lbl">${cur.l} · choose a style</span><div class="row3">${cur.items.map(it0=>{const it=ITEM[it0.id],own=owned(it.id),on=S.eq[cur.k]===it.id;return `
-        <button class="card r-${it.r}" data-eq="${it.id}" aria-pressed="${on}">${thumb(it)}${on?'<span class="tag">Equipped</span>':own?'':'<span class="tag lock">Locked</span>'}<div class="meta"><b>${nm(it).split(' · ').pop()}</b></div></button>`}).join('')}</div></div>
+        <div class="itw"><button class="card r-${it.r}" data-eq="${it.id}" aria-pressed="${on}">${thumb(it)}${on?'<span class="tag">Equipped</span>':own?'':'<span class="tag lock">Locked</span>'}<div class="meta"><b>${nm(it).split(' · ').pop()}</b></div></button>${v3d(it)}</div>`}).join('')}</div></div>
     </div>`},
   operator(){const o=OP();return `
     <div class="ph"><div><span class="lbl">Operator file</span><h2>${o.n}</h2></div><span class="chip ${o.rc}"><span>${o.r}</span></span></div>
     <div class="pb">${o.ab.map(([k,l,n,t])=>`
       <div class="ab"><span class="k">${k}</span><div><span class="lbl">${l}</span><b>${n}</b><p>${t}</p></div></div>`).join('')}
       <p class="lore">${o.lore}</p>
-      <div class="gear"><img src="img/drip-stinger.webp" alt="The Stinger frame: a cobalt blue sculpted eyewear temple with a gold hinge"><div><span class="lbl">Signature eyewear</span><b class="wm" style="font-size:20px;margin:4px 0 6px"><b>S</b>tinger</b><span>From the Sting Rays collection. Cobalt frame, gold hinge.</span></div></div>
+      ${(()=>{const ey=ITEM[S.eq.eyewear];return `<div class="gear r-${ey.r}"><img src="${ey.img}" alt="">${v3d(ey)}<div><span class="lbl">Equipped eyewear</span><b>${ey.n}</b><span>${ey.d}</span></div></div>`})()}
     </div>`},
   pass(){return `
     <div class="ph"><div><span class="lbl">Season 01 · 41 days left</span><h2>Shockwave</h2></div><span class="chip"><span>Premium</span></span></div>
@@ -190,7 +191,7 @@ const R={
   store(){return `
     <div class="ph"><div><span class="lbl">Featured · resets in 14 h</span><h2>Store</h2></div><div class="pill" style="height:34px">${shard}<span>${fmt(S.shards)}</span></div></div>
     <div class="pb"><div class="grid2">${STORE.map(({id,p})=>{const it=ITEM[id],own=S.own.includes(id);return `
-      <div class="card r-${it.r}">${thumb(it)}<div class="meta"><span class="lbl">${it.slot.l}</span><b>${it.n}</b>
+      <div class="card r-${it.r}">${thumb(it)}${v3d(it)}<div class="meta"><span class="lbl">${it.slot.l}</span><b>${it.n}</b>
         <div class="price"><span>${shard}${fmt(p)}</span><button class="buy" data-buy="${id}" ${own?'disabled':''}><span>${own?'Owned':'Buy'}</span></button></div></div></div>`}).join('')}</div>
     </div>`}
 };
@@ -210,7 +211,7 @@ $('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" ari
 $('#op-count').textContent=`${OPS.filter(o=>!o.lock).length} / ${OPS.length} unlocked`;
 
 /* ---------------- the stage: one operator at a time ---------------- */
-const stage=$('#stage'),V='12';
+const stage=$('#stage'),V='13';
 stage.classList.add('still');
 stage.insertAdjacentHTML('afterbegin',OPS.filter(o=>o.vid).flatMap(o=>(o.cw||[{}]).map(c=>({key:o.id+(c.id?':'+c.id:''),vid:c.vid||o.vid}))).map(o=>`<div class="actor" data-act="${o.key}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
 const actor=id=>$(`.actor[data-act="${id}"]`),vidOf=id=>{const a=actor(id);return a&&a.querySelector('video')};
@@ -273,6 +274,34 @@ function found(){
     setTimeout(()=>{show('load',false);$('#u-place').textContent='Placed #'+(1+Math.floor(Math.random()*6));$('#u-stun').textContent=4+Math.floor(Math.random()*9);$('#u-elim').textContent=1+Math.floor(Math.random()*7);show('sum',true);$('#u-go').focus()},2900);
   },1500);
 }
+/* ---------------- 3D inspect: turn an eyewear or kicks item around ---------------- */
+const insp=$('#insp');let viewer=null,viewerP=null,inspId=null,inspFrom=null;
+const getViewer=()=>viewerP||(viewerP=import('./viewer.js?v='+V).then(m=>viewer=m.createViewer($('#i-cv'),{spin:!reduce})));
+const inspOn=()=>insp.classList.contains('on');
+function inspInfo(){
+  const it=ITEM[inspId],own=owned(it.id),on=S.eq[it.slot.k]===it.id,b=$('#i-eq');
+  $('#i-slot').textContent=`${it.slot.l} · Inspect`;$('#i-name').textContent=nm(it);$('#i-d').textContent=it.d||'';
+  const r=$('#i-r');r.className='chip it r-'+it.r;r.firstChild.textContent={leg:'Legendary',epi:'Epic',rar:'Rare',unc:'Uncommon'}[it.r];
+  $('#i-vars').innerHTML=it.slot.items.map(x=>`<button class="iv r-${x.r}" data-view="${x.id}" aria-pressed="${x.id===it.id}" aria-label="${ITEM[x.id].n}${owned(x.id)?'':' (locked)'}"><img src="${x.img}" alt="">${owned(x.id)?'':'<svg class="lk"><use href="#lock"/></svg>'}</button>`).join('');
+  b.disabled=on||(!own&&it.lock!=='Store');b.dataset.go=!own&&it.lock==='Store'?'store':'';
+  b.firstChild.textContent=on?'Equipped':own?'Equip':it.lock==='Store'?'Get it in the store':`Unlocks at ${it.lock.toLowerCase()}`;
+}
+function inspect(id){
+  const it=ITEM[id];if(!it||!it.m)return;
+  const hadVar=document.activeElement&&document.activeElement.closest('.i-vars');
+  inspId=id;inspInfo();
+  if(!inspOn()){inspFrom=document.activeElement;show('insp',true);const v=vidOf(cur());if(v)v.pause();void insp.offsetWidth;$('#i-x').focus()}
+  if(hadVar){const f=$(`#i-vars [data-view="${id}"]`);if(f)f.focus()}
+  const ld=$('#i-load'),fb=$('#i-img');ld.hidden=false;ld.textContent='Loading 3D model…';fb.hidden=true;
+  getViewer().then(v=>{v.accent(getComputedStyle(document.documentElement).getPropertyValue('--volt').trim()||'#ff4785');v.start();return v.show(it)})
+    .then(ok=>{if(ok!==false&&inspId===id)ld.hidden=true})
+    .catch(()=>{if(inspId!==id)return;ld.textContent='3D view isn’t available here';fb.src=it.img;fb.hidden=false;$('#i-cv').hidden=true});
+}
+function closeInsp(){   // back to the lobby, focus where it was (or on the same item if the panel was redrawn)
+  if(!inspOn())return;const id=inspId;show('insp',false);if(viewer)viewer.stop();inspId=null;playMain();
+  const f=inspFrom&&inspFrom.isConnected?inspFrom:$(`#panel [data-eq="${id}"]`)||$(`#panel [data-view="${id}"]`);if(f&&f.focus)f.focus()}
+function inspStep(d){const its=ITEM[inspId].slot.items,i=its.findIndex(x=>x.id===inspId);inspect(its[(i+d+its.length)%its.length].id);sfx.sel()}
+
 $('#u-go').addEventListener('click',()=>{
   show('sum',false);clearInterval(Q.iv);Q.on=false;$('#ready').classList.remove('on');$('#r-txt').textContent='Ready up';$('#status').classList.remove('searching');$('#s-r').textContent='EU West · 24 ms';
   S.xp+=420;let up=false;while(S.xp>=1000){S.xp-=1000;S.tier++;up=true}
@@ -282,12 +311,15 @@ $('#u-go').addEventListener('click',()=>{
 /* ---------------- input ---------------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-key]');if(!b)return;const d=b.dataset;
-  if(d.tab)go(d.tab);
+  if(d.view){inspect(d.view);sfx.sel()}
+  else if(b.id==='i-x'){closeInsp();sfx.no()}
+  else if(b.id==='i-eq'){if(d.go){closeInsp();go('store')}else{const it=ITEM[inspId];if(owned(it.id)){S.eq[it.slot.k]=it.id;render();inspInfo();sfx.sel();zap();$('#i-x').focus()}}}
+  else if(d.tab)go(d.tab);
   else if(d.key)step(d.key==='q'?-1:1);
   else if(d.lo){S.lo=(S.lo+(+d.lo)+LO.length)%LO.length;render();sfx.sel();}
   else if(d.slot!==undefined){sfx.sel();}
   else if(d.pick){S.slot=d.pick;render();sfx.sel()}
-  else if(d.eq){const it=ITEM[d.eq];if(!owned(it.id)){sfx.no();toast(it.lock==='Store'?'Available in the store':`Unlocks at ${it.lock.toLowerCase()}`);return}
+  else if(d.eq){const it=ITEM[d.eq];if(!owned(it.id)){if(it.m){inspect(it.id);sfx.sel();return}sfx.no();toast(it.lock==='Store'?'Available in the store':`Unlocks at ${it.lock.toLowerCase()}`);return}
     S.eq[it.slot.k]=it.id;render();sfx.sel();zap();toast(`${nm(it)} equipped`)}
   else if(d.claim){const p=PASS.find(x=>x[0]==d.claim);S.claimed.push(p[0]);if(p[3])S.own.push(p[3]);if(p[4])S.shards+=p[4];render();sfx.coin();toast(`Claimed: ${p[2]}`)}
   else if(d.buy){const s=STORE.find(x=>x.id===d.buy);if(S.shards<s.p){sfx.no();toast('Not enough Stun shards');return}S.shards-=s.p;S.own.push(s.id);render();sfx.coin();toast(`${ITEM[s.id].n} is yours. Equip it in Drip.`)}
@@ -302,6 +334,11 @@ document.addEventListener('click',e=>{
 document.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b&&!b.contains(e.relatedTarget))sfx.tick()});
 document.addEventListener('keydown',e=>{
   if(!S.started||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(inspOn()){const k=e.key;
+    if(k==='Escape'){e.preventDefault();closeInsp();sfx.no()}
+    else if((k==='ArrowLeft'||k==='ArrowRight')&&!(document.activeElement&&document.activeElement.closest('.i-vars'))){e.preventDefault();inspStep(k==='ArrowLeft'?-1:1)}
+    else if(k==='Tab'){const f=$$('#insp button:not([disabled])'),i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}
+    return}
   if($('#sum').classList.contains('on')||$('#load').classList.contains('on')||$('#found').classList.contains('on'))return;
   const k=e.key.toLowerCase(),inBtn=document.activeElement&&document.activeElement.tagName==='BUTTON';
   if(k==='q')step(-1);else if(k==='e')step(1);
@@ -315,7 +352,7 @@ document.addEventListener('keydown',e=>{
 function boot(data){
   if(data&&typeof data==='object')S={...S,...saved,...data};else S={...S,...saved};
   S.eq={...DEF.eq,...(S.eq&&typeof S.eq==='object'?S.eq:{})};for(const k in DEF.eq)if(!ITEM[S.eq[k]]||ITEM[S.eq[k]].slot.k!==k)S.eq[k]=DEF.eq[k];
-  ['own','claimed','party'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[...DEF[k]]});
+  ['own','claimed','party'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[...DEF[k]]});S.own=S.own.filter(id=>ITEM[id]);
   if(!OPS.some(o=>o.id===S.op&&!o.lock))S.op=DEF.op;
   if(!S.cw||typeof S.cw!=='object'||Array.isArray(S.cw))S.cw={};
   for(const k of Object.keys(S.cw)){const o=OPS.find(x=>x.id===k);if(!o||!o.cw||!o.cw.some(c=>c.id===S.cw[k]))delete S.cw[k]}
