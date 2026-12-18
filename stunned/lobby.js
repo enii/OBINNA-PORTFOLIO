@@ -40,7 +40,6 @@ const LO=[
 const DRIP=[
   {k:'eyewear',l:'Eyewear',items:[
     {id:'shades',n:'STUN Shades · Cobalt',r:'epi',m:'glasses',img:'img/item-shades.webp',d:'Wraparound sport shades. Cobalt frame, smoked lenses.'},
-    {id:'goggles',n:'STUN Goggles · Ice',r:'leg',m:'goggles',img:'img/item-goggles.webp',d:'Low-profile race goggles with an ice-blue lens and a split strap.'},
     {id:'ember',n:'STUN Shades · Ember',r:'epi',m:'glasses',mat:{Glasses_Frame:'#d4521c'},img:'img/item-shades-ember.webp',lock:'Battle pass tier 23',d:'The Cobalt shades with a burnt-orange frame.'}]},
   {k:'suit',l:'Outfit',img:'img/drip-suit.webp',items:[
     {id:'abyss',n:'Stinger Fit · Abyss',r:'epi'},
@@ -48,7 +47,8 @@ const DRIP=[
   {k:'kicks',l:'Kicks',items:[
     {id:'white',n:'STUN Runner · White',r:'epi',m:'sneakers',img:'img/item-runner-white.webp',d:'Chunky trail runners on a lugged sole. All white, with tonal flames.'},
     {id:'flame',n:'STUN Runner · Blue Flame',r:'leg',m:'sneakers',tex:{Sneaker_R:'models/sneaker-r-flame.jpg'},img:'img/item-runner-flame.webp',d:'A navy upper with blue flames climbing out of the sole.'},
-    {id:'ice',n:'STUN Runner · Ice',r:'rar',m:'sneakers',mat:{Sneaker_R:'#a8d6ff'},img:'img/item-runner-ice.webp',lock:'Store',d:'The White runners dipped in pale ice blue.'}]},
+    {id:'ice',n:'STUN Runner · Ice',r:'rar',m:'sneakers',mat:{Sneaker_R:'#a8d6ff'},img:'img/item-runner-ice.webp',lock:'Store',d:'The White runners dipped in pale ice blue.'},
+    {id:'slide',n:'STUN Slide · Onyx',s:'Onyx slide',r:'leg',m:'slides',img:'img/item-slide.webp',d:'A one-piece foam slide on a rocker sole, in onyx black.'}]},
   {k:'emote',l:'Emote',img:'img/drip-face.webp',items:[
     {id:'shuffle',n:'Static Shuffle',r:'rar'},
     {id:'coldopen',n:'Cold Open',r:'unc',f:'grayscale(1) contrast(1.3)',lock:'Store'}]},
@@ -170,8 +170,8 @@ const R={
     <div class="ph"><div><span class="lbl">Locker</span><h2>Assets</h2></div><span class="lbl">${Object.keys(S.eq).length} slots</span></div>
     <div class="pb"><div class="grid3">${DRIP.map(s=>{const it=ITEM[S.eq[s.k]];return `
       <button class="card r-${it.r}" data-pick="${s.k}" aria-pressed="${s.k===S.slot}">${thumb(it)}<div class="meta"><span class="lbl">${s.l}</span><b>${nm(it)}</b></div></button>`}).join('')}</div>
-      <div class="pick"><span class="lbl">${cur.l} · choose a style</span><div class="row3">${cur.items.map(it0=>{const it=ITEM[it0.id],own=owned(it.id),on=S.eq[cur.k]===it.id;return `
-        <div class="itw"><button class="card r-${it.r}" data-eq="${it.id}" aria-pressed="${on}">${thumb(it)}${on?'<span class="tag">Equipped</span>':own?'':'<span class="tag lock">Locked</span>'}<div class="meta"><b>${nm(it).split(' · ').pop()}</b></div></button>${v3d(it)}</div>`}).join('')}</div></div>
+      <div class="pick"><span class="lbl">${cur.l} · choose a style</span><div class="row3${cur.items.length===4?' n4':''}">${cur.items.map(it0=>{const it=ITEM[it0.id],own=owned(it.id),on=S.eq[cur.k]===it.id;return `
+        <div class="itw"><button class="card r-${it.r}" data-eq="${it.id}" aria-pressed="${on}">${thumb(it)}${on?'<span class="tag">Equipped</span>':own?'':'<span class="tag lock">Locked</span>'}<div class="meta"><b>${it.s||nm(it).split(' · ').pop()}</b></div></button>${v3d(it)}</div>`}).join('')}</div></div>
     </div>`},
   operator(){const o=OP();return `
     <div class="ph"><div><span class="lbl">Operator file</span><h2>${o.n}</h2></div><span class="chip ${o.rc}"><span>${o.r}</span></span></div>
@@ -211,7 +211,7 @@ $('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" ari
 $('#op-count').textContent=`${OPS.filter(o=>!o.lock).length} / ${OPS.length} unlocked`;
 
 /* ---------------- the stage: one operator at a time ---------------- */
-const stage=$('#stage'),V='14';
+const stage=$('#stage'),V='15';
 stage.classList.add('still');
 stage.insertAdjacentHTML('afterbegin',OPS.filter(o=>o.vid).flatMap(o=>(o.cw||[{}]).map(c=>({key:o.id+(c.id?':'+c.id:''),vid:c.vid||o.vid}))).map(o=>`<div class="actor" data-act="${o.key}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
 const actor=id=>$(`.actor[data-act="${id}"]`),vidOf=id=>{const a=actor(id);return a&&a.querySelector('video')};

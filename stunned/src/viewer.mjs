@@ -11,8 +11,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 /* how each model sits on screen: its turn when opened, and how far up the camera looks from */
 const POSE = {
   glasses: { yaw: -0.55, pitch: 0.16, fill: 1.0 },
-  goggles: { yaw: -0.55, pitch: 0.16, fill: 1.0 },
-  sneakers: { yaw: -1.25, pitch: 0.28, fill: 0.82 }   // the right shoe, three-quarter from its outer side, toe to the right
+  sneakers: { yaw: -1.25, pitch: 0.28, fill: 0.82 },  // the right shoe, three-quarter from its outer side, toe to the right
+  slides: { yaw: 0.75, pitch: 0.42, fill: 0.86 }       // three-quarter from the front, looking into the footbed
 };
 
 /* the model files are glTF JSON with the geometry embedded as base64: pack them back into a binary .glb in memory */

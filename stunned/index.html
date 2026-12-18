@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stunned lobby</title>
-<meta name="claude:search" content="A video game lobby and character select screen for STUNNED, a Stinger game. Pick an operator (Inferno, Manta or Frost) and they idle on a dark stage, with the menu colours following them. Eyewear and a sneaker in the Assets locker are 3D models you can open and turn around before equipping. Around them you pick weapon stacks, equip assets, claim battle pass tiers, shop and ready up for matchmaking. Dark shooter and battle royale menu styling with a magenta accent.">
+<meta name="claude:search" content="A video game lobby and character select screen for STUNNED, a Stinger game. Pick an operator (Inferno, Manta or Frost) and they idle on a dark stage, with the menu colours following them. Eyewear, a sneaker and a slide in the Assets locker are 3D models you can open and turn around before equipping. Around them you pick weapon stacks, equip assets, claim battle pass tiers, shop and ready up for matchmaking. Dark shooter and battle royale menu styling with a magenta accent.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='60,2 14,58 46,58 36,98 86,38 54,38 66,2' fill='%23ff4785'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Tomato;src:url(fonts/TomatoGrotesk-ExtraBold.woff2) format("woff2");font-weight:800;font-display:swap}
@@ -182,6 +182,14 @@ img{max-width:100%;display:block}
 .pick .lbl{display:block;margin-bottom:8px}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .row3 .meta b{font-size:14px}
+/* four styles in a slot (the kicks) fit one row: smaller tags and 3D buttons so they don't meet */
+@media (min-width:521px){
+  .row3.n4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .row3.n4 .meta{padding:7px 8px 8px}.row3.n4 .meta b{font-size:13px}
+  .row3.n4 .tag{top:5px;left:5px;padding:3px 5px;font-size:11px}
+  .row3.n4 .itw .v3d{top:calc(62.5cqw - 24px);right:5px;height:22px;padding:0 6px;gap:4px;font-size:11px}.row3.n4 .v3d svg{width:12px;height:12px}
+  @container (max-width:85px){.row3.n4 .v3d{padding:0 5px}.row3.n4 .v3d span{display:none}}
+}
 
 .ab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .ab .k{width:40px;height:40px;font-size:16px}
@@ -511,6 +519,6 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
 <div class="cover" id="load" aria-hidden="true"><div class="load"><span class="lbl" id="l-mode">Battle royale · Squads</span><h3 id="l-map">Saltwater Flats</h3><div class="bar"><i id="l-bar" style="width:0"></i></div><p id="l-tip">Tip: a stunned enemy can't aim, reload or use abilities for the length of the stun.</p></div></div>
 <div class="cover" id="sum" aria-hidden="true"><div class="sum"><span class="lbl">Match complete</span><h3 id="u-place">Placed #3</h3><dl><div><dt>Stuns</dt><dd id="u-stun">7</dd></div><div><dt>Eliminations</dt><dd id="u-elim">4</dd></div><div><dt>XP earned</dt><dd>+420</dd></div></dl><button class="ready" id="u-go"><span>Back to lobby</span></button></div></div>
 
-<script src="lobby.js?v=14"></script>
+<script src="lobby.js?v=15"></script>
 </body>
 </html>

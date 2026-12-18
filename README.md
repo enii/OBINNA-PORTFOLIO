@@ -252,7 +252,7 @@ Body copy is short placeholder text written for each project. The intro line is 
 
 ## STUNNED game lobby (`/stunned/`)
 
-A character select and lobby screen for STUNNED, a Stinger game, at `/stunned/` (not linked from the portfolio yet). It opens straight into the lobby, with the ZS / STINGER logo under the game title at the top left. The picked operator (Inferno to start) idles on a black stage. Clicking another unlocked card in the operator roster (bottom left) fades the new one in and switches the name, stats, abilities, portrait and the outfit and emote thumbnails. Manta also has a Colourway picker (Magenta or Blue) under their tagline, which swaps the video, portrait and drip thumbnails; each operator's colourway is remembered. The lobby's accent colour follows the operator and colourway on screen (magenta for Inferno and Manta, indigo for Manta's blue colourway, ice blue for Frost) and fades when it changes. The eyewear and kicks in Assets are 3D models (STUN Shades, STUN Goggles and the STUN Runner, shown as a single right shoe): each card shows a render of the model, and its 3D button, or clicking a locked one, opens a full-screen Inspect view where the item can be turned and zoomed, the other styles of that slot tried, and the item equipped (Esc goes back). Around them are the Stacks (weapon loadouts), Assets (the drip locker), Skins (the operator file), Battle pass and Store tabs (Q / E), the operator roster, and the mode picker with Ready up (Space), which runs a mock matchmaking, loading screen and match summary. Sounds are made in the browser (M mutes). Equipped drip, claimed tiers and purchases are remembered in the visitor's browser.
+A character select and lobby screen for STUNNED, a Stinger game, at `/stunned/` (not linked from the portfolio yet). It opens straight into the lobby, with the ZS / STINGER logo under the game title at the top left. The picked operator (Inferno to start) idles on a black stage. Clicking another unlocked card in the operator roster (bottom left) fades the new one in and switches the name, stats, abilities, portrait and the outfit and emote thumbnails. Manta also has a Colourway picker (Magenta or Blue) under their tagline, which swaps the video, portrait and drip thumbnails; each operator's colourway is remembered. The lobby's accent colour follows the operator and colourway on screen (magenta for Inferno and Manta, indigo for Manta's blue colourway, ice blue for Frost) and fades when it changes. The eyewear and kicks in Assets are 3D models (the STUN Shades, the STUN Runner, shown as a single right shoe, and the STUN Slide): each card shows a render of the model, and its 3D button, or clicking a locked one, opens a full-screen Inspect view where the item can be turned and zoomed, the other styles of that slot tried, and the item equipped (Esc goes back). Around them are the Stacks (weapon loadouts), Assets (the drip locker), Skins (the operator file), Battle pass and Store tabs (Q / E), the operator roster, and the mode picker with Ready up (Space), which runs a mock matchmaking, loading screen and match summary. Sounds are made in the browser (M mutes). Equipped drip, claimed tiers and purchases are remembered in the visitor's browser.
 
 ```
 stunned/index.html                  the page and its styles
@@ -262,9 +262,9 @@ stunned/media/manta-idle.*          Manta's idle loop, made the same way from th
 stunned/media/manta-blue-idle.*     Manta's blue colourway, from the FitFight Turtleneck Blue idle
 stunned/media/frost-idle.*          Frost's idle loop, from the FitFight HockeyDenim Goggles idle (v18)
 stunned/img/                        roster portraits (op-*.webp) and outfit and emote thumbnails (Manta's are manta-*.webp, the blue colourway's manta-blue-*.webp, Frost's frost-*.webp), cut from the loops; item-*.webp are renders of the 3D items
-stunned/models/                     the 3D items: glasses, goggles and sneakers (each a glTF .json with its geometry embedded), and the sneaker's white and blue-flame textures (the right shoe only: the source file's left shoe is dropped when converting, with `DROP=Sneaker_L`)
+stunned/models/                     the 3D items: glasses, sneakers and slides (each a glTF .json with its geometry embedded), and the sneaker's white and blue-flame textures (the right shoe only: the source file's left shoe is dropped when converting, with `DROP=Sneaker_L`)
 stunned/viewer.js                   the Inspect view, with three.js built in; loaded only when an item is first opened
-stunned/src/                        viewer.mjs (the source of viewer.js) and prep-models.mjs (how the models were converted)
+stunned/src/                        viewer.mjs (the source of viewer.js), and prep-models.mjs and prep-step.mjs (how the .glb and STEP models were converted)
 stunned/fonts/                      Sterion (the STINGER wordmark and ZS monogram only), Tomato Grotesk, Barlow Condensed
 ```
 
@@ -277,6 +277,12 @@ Each item is in `DRIP` in `lobby.js`: `m` names its model in `stunned/models/`, 
 ```
 node prep-models.mjs STUN_Item.glb ../models/item.json nocolor
 DROP=Sneaker_L node prep-models.mjs STUN_Sneakers.glb ../models/sneakers.json nocolor
+```
+
+The slide came as a STEP file from Rhino, so `src/prep-step.mjs` tessellates it with OpenCASCADE (`occt-import-js`, installed alongside the above), turns it Y-up and gives it one material, `Slide`, in onyx (`#2a2a33`):
+
+```
+node prep-step.mjs slide.stp ../models/slides.json Slide '#2a2a33'
 ```
 
 `viewer.js` is `src/viewer.mjs` bundled with three.js 0.171 (from a folder with `three@0.171` and `esbuild` installed: `npx esbuild viewer.mjs --bundle --format=esm --minify --target=es2020 --outfile=../viewer.js`). The `POSE` list at its top sets how each model is turned when it opens. The card pictures (`img/item-*.webp`, 640 × 400 on a transparent background) were rendered with the same viewer in a headless browser, so they match the 3D view.
