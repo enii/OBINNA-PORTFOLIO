@@ -1,5 +1,6 @@
 // Decode a Draco .glb, report what is in it, and write a plain glTF .json the site can load:
 //   node prep-models.mjs STUN_Item.glb ../models/item.json [nocolor]
+// DROP=Name,... leaves out the nodes whose names start with those (the sneakers: DROP=Sneaker_L keeps the right shoe only)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { weld, quantize, dedup, prune, simplify, getBounds } from '@gltf-transform/functions';
@@ -26,6 +27,10 @@ const info = () => {
   }
 };
 console.log(path.basename(src)); info();
+
+// what is dropped here goes for good: prune below removes its mesh, material and textures too
+for (const name of (process.env.DROP || '').split(',').filter(Boolean))
+  for (const n of root.listNodes()) if (n.getName().startsWith(name)) { console.log(' dropping', n.getName()); n.dispose(); }
 
 if (mode === 'nocolor') for (const m of root.listMeshes()) for (const p of m.listPrimitives()) { const c = p.getAttribute('COLOR_0'); if (c) { p.setAttribute('COLOR_0', null); c.dispose(); } }
 

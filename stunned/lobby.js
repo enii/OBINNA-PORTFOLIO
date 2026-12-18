@@ -47,8 +47,8 @@ const DRIP=[
     {id:'reef',n:'Stinger Fit · Reef',r:'epi',f:'sepia(.6) hue-rotate(140deg) saturate(2.6) brightness(1.1)',lock:'Store'}]},
   {k:'kicks',l:'Kicks',items:[
     {id:'white',n:'STUN Runner · White',r:'epi',m:'sneakers',img:'img/item-runner-white.webp',d:'Chunky trail runners on a lugged sole. All white, with tonal flames.'},
-    {id:'flame',n:'STUN Runner · Blue Flame',r:'leg',m:'sneakers',tex:{Sneaker_L:'models/sneaker-l-flame.jpg',Sneaker_R:'models/sneaker-r-flame.jpg'},img:'img/item-runner-flame.webp',d:'A navy upper with blue flames climbing out of the sole.'},
-    {id:'ice',n:'STUN Runner · Ice',r:'rar',m:'sneakers',mat:{Sneaker_L:'#a8d6ff',Sneaker_R:'#a8d6ff'},img:'img/item-runner-ice.webp',lock:'Store',d:'The White runners dipped in pale ice blue.'}]},
+    {id:'flame',n:'STUN Runner · Blue Flame',r:'leg',m:'sneakers',tex:{Sneaker_R:'models/sneaker-r-flame.jpg'},img:'img/item-runner-flame.webp',d:'A navy upper with blue flames climbing out of the sole.'},
+    {id:'ice',n:'STUN Runner · Ice',r:'rar',m:'sneakers',mat:{Sneaker_R:'#a8d6ff'},img:'img/item-runner-ice.webp',lock:'Store',d:'The White runners dipped in pale ice blue.'}]},
   {k:'emote',l:'Emote',img:'img/drip-face.webp',items:[
     {id:'shuffle',n:'Static Shuffle',r:'rar'},
     {id:'coldopen',n:'Cold Open',r:'unc',f:'grayscale(1) contrast(1.3)',lock:'Store'}]},
@@ -155,8 +155,8 @@ const v3d=(it,cls='')=>it.m?`<button class="v3d${cls}" data-view="${it.id}" aria
 function thumb(it){const s=it.slot,src=it.img||look(OP()).drip[s.k]||s.img;return `<div class="thumb">${it.img?`<img class="r3d" src="${src}" alt="">`:src?`<img src="${src}" alt="" style="${it.f?`filter:${it.f}`:''}">`:`<div class="sw" style="background:${it.sw}"></div>`}</div>`}
 const R={
   loadout(){const L=LO[S.lo];return `
-    <div class="ph"><div><span class="lbl">Loadout ${S.lo+1}</span><h2>${L.n}</h2></div>
-      <div class="cyc"><button data-lo="-1" aria-label="Previous loadout"><svg><use href="#lt"/></svg></button><span>${S.lo+1} / ${LO.length}</span><button data-lo="1" aria-label="Next loadout"><svg><use href="#rt"/></svg></button></div></div>
+    <div class="ph"><div><span class="lbl">Stack ${S.lo+1}</span><h2>${L.n}</h2></div>
+      <div class="cyc"><button data-lo="-1" aria-label="Previous stack"><svg><use href="#lt"/></svg></button><span>${S.lo+1} / ${LO.length}</span><button data-lo="1" aria-label="Next stack"><svg><use href="#rt"/></svg></button></div></div>
     <div class="pb">${L.slots.map(s=>`
       <button class="slot" data-slot>
         <div><span class="lbl">${s.k}</span><b>${s.n}</b><small>${s.t}</small>${s.att?`<div class="att" title="${s.att} of 5 attachments">${[0,1,2,3,4].map(j=>`<i class="${j<s.att?'on':''}"></i>`).join('')}</div>`:''}</div>
@@ -167,7 +167,7 @@ const R={
       <div class="perks">${L.perks.map(p=>`<div class="perk"><svg viewBox="0 0 36 36" style="color:${PERK[p][0]}">${PERK[p][1]}</svg>${p}</div>`).join('')}</div>
     </div>`},
   drip(){const cur=DRIP.find(s=>s.k===S.slot);return `
-    <div class="ph"><div><span class="lbl">Locker</span><h2>Drip</h2></div><span class="lbl">${Object.keys(S.eq).length} slots</span></div>
+    <div class="ph"><div><span class="lbl">Locker</span><h2>Assets</h2></div><span class="lbl">${Object.keys(S.eq).length} slots</span></div>
     <div class="pb"><div class="grid3">${DRIP.map(s=>{const it=ITEM[S.eq[s.k]];return `
       <button class="card r-${it.r}" data-pick="${s.k}" aria-pressed="${s.k===S.slot}">${thumb(it)}<div class="meta"><span class="lbl">${s.l}</span><b>${nm(it)}</b></div></button>`}).join('')}</div>
       <div class="pick"><span class="lbl">${cur.l} · choose a style</span><div class="row3">${cur.items.map(it0=>{const it=ITEM[it0.id],own=owned(it.id),on=S.eq[cur.k]===it.id;return `
@@ -211,7 +211,7 @@ $('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" ari
 $('#op-count').textContent=`${OPS.filter(o=>!o.lock).length} / ${OPS.length} unlocked`;
 
 /* ---------------- the stage: one operator at a time ---------------- */
-const stage=$('#stage'),V='13';
+const stage=$('#stage'),V='14';
 stage.classList.add('still');
 stage.insertAdjacentHTML('afterbegin',OPS.filter(o=>o.vid).flatMap(o=>(o.cw||[{}]).map(c=>({key:o.id+(c.id?':'+c.id:''),vid:c.vid||o.vid}))).map(o=>`<div class="actor" data-act="${o.key}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
 const actor=id=>$(`.actor[data-act="${id}"]`),vidOf=id=>{const a=actor(id);return a&&a.querySelector('video')};
@@ -322,7 +322,7 @@ document.addEventListener('click',e=>{
   else if(d.eq){const it=ITEM[d.eq];if(!owned(it.id)){if(it.m){inspect(it.id);sfx.sel();return}sfx.no();toast(it.lock==='Store'?'Available in the store':`Unlocks at ${it.lock.toLowerCase()}`);return}
     S.eq[it.slot.k]=it.id;render();sfx.sel();zap();toast(`${nm(it)} equipped`)}
   else if(d.claim){const p=PASS.find(x=>x[0]==d.claim);S.claimed.push(p[0]);if(p[3])S.own.push(p[3]);if(p[4])S.shards+=p[4];render();sfx.coin();toast(`Claimed: ${p[2]}`)}
-  else if(d.buy){const s=STORE.find(x=>x.id===d.buy);if(S.shards<s.p){sfx.no();toast('Not enough Stun shards');return}S.shards-=s.p;S.own.push(s.id);render();sfx.coin();toast(`${ITEM[s.id].n} is yours. Equip it in Drip.`)}
+  else if(d.buy){const s=STORE.find(x=>x.id===d.buy);if(S.shards<s.p){sfx.no();toast('Not enough Stun shards');return}S.shards-=s.p;S.own.push(s.id);render();sfx.coin();toast(`${ITEM[s.id].n} is yours. Equip it in Assets.`)}
   else if(d.cw)pickCw(d.cw);
   else if(d.op){const o=OPS.find(x=>x.id===d.op);if(o.lock){sfx.no();b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');toast(o.lock)}else pickOp(o.id)}
   else if(d.inv!==undefined){const f=FRIENDS.find(n=>!S.party.includes(n));if(f){S.party.push(f);render();sfx.sel();toast(`${f} joined the party`)}}

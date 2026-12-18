@@ -12,7 +12,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const POSE = {
   glasses: { yaw: -0.55, pitch: 0.16, fill: 1.0 },
   goggles: { yaw: -0.55, pitch: 0.16, fill: 1.0 },
-  sneakers: { yaw: 0.62, pitch: 0.36, fill: 0.74, squeeze: 0.68 }   // the pair is modelled feet apart: bring them together
+  sneakers: { yaw: -1.25, pitch: 0.28, fill: 0.82 }   // the right shoe, three-quarter from its outer side, toe to the right
 };
 
 /* the model files are glTF JSON with the geometry embedded as base64: pack them back into a binary .glb in memory */
@@ -61,8 +61,7 @@ export function createViewer(canvas, { base = '', thumb = false, zoom = thumb ? 
   const getModel = name => {
     if (!models.has(name)) models.set(name, fetch(`${base}models/${name}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json() })
       .then(json => loader.parseAsync(toGLB(json), `${base}models/`)).then(g => {
-      const root = g.scene, sq = (POSE[name] || {}).squeeze;
-      if (sq) root.children.forEach(c => { c.position.x *= sq });
+      const root = g.scene;
       root.traverse(o => { if (o.isMesh) { const m = o.material; m.userData.base = { color: m.color.clone(), map: m.map }; if (m.transparent) { m.depthWrite = false; o.renderOrder = 2 } } });
       const box = new Box3().setFromObject(root), c = box.getCenter(new Vector3()), r = box.getSize(new Vector3()).length() / 2;
       root.position.sub(c); const wrap = new Group(); wrap.add(root); wrap.scale.setScalar(1 / r);
