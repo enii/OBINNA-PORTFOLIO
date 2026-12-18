@@ -62,26 +62,31 @@ const DRIP=[
 const ITEM={};DRIP.forEach(s=>s.items.forEach(it=>ITEM[it.id]={...it,slot:s}));
 const PASS=[[21,'Spray','Zap'],[22,'Shards','300 Stun shards',null,300],[23,'Eyewear','Stinger · Ember','ember'],[24,'Banner','Riptide','riptide'],[25,'Shards','300 Stun shards',null,300],[26,'Kicks','Riptide Runner · Volt','volt'],[27,'Loading screen','Low tide'],[28,'Emote','Static Shuffle remix'],[29,'Shards','500 Stun shards',null,500],[30,'Eyewear','Stinger · Venom','venom'],[40,'Operator','Static']];
 const STORE=[{id:'ice',p:800},{id:'gilded',p:600},{id:'coldopen',p:500},{id:'reef',p:1200}];
+/* the lobby's accent colour for each operator: text and lines, the darker end of gradients, buttons, button hover */
+const TINT={
+  magenta:{volt:'#ff4785',volt2:'#c4145a',fill:'#e3266b',hot:'#ff5c95'},
+  indigo:{volt:'#8593ff',volt2:'#3343c9',fill:'#4757f0',hot:'#6b7aff'},
+  ice:{volt:'#4db2ff',volt2:'#0f5cb5',fill:'#1a7fe0',hot:'#47a2ff'}};
 const OPS=[
-  {id:'inferno',n:'Inferno',img:'img/op-inferno.webp',vid:'media/stun-idle',r:'Legendary',rc:'gold',role:'Disruptor · Close quarters',
+  {id:'inferno',n:'Inferno',img:'img/op-inferno.webp',vid:'media/stun-idle',tint:'magenta',r:'Legendary',rc:'gold',role:'Disruptor · Close quarters',
    bio:'Named for what the shock leaves behind: scorch marks and silence.',stats:[88,94,81,46],
    sig:'Slide in a burst of current. Anyone crossing the wake is stunned.',
    ab:[['Q','Tactical','Static kick','Slide in a burst of current. Anyone who crosses the wake is stunned for 1.2 s.'],
        ['Z','Ultimate','Discharge','Release everything stored in the suit: an 8 m ring that stuns every enemy inside it for 2 s.'],
        ['—','Passive','Cold blooded','Immune to your own stuns. Swims 20% faster than other operators.']],
    lore:'A former open-water champion who traded medals for contracts. They took the name Inferno after the first job, and nobody has asked why. Low, fast, and already gone by the time the shock lands.'},
-  {id:'manta',n:'Manta',img:'img/op-manta.webp',vid:'media/manta-idle',r:'Epic',rc:'epic',role:'Recon · Long range',
+  {id:'manta',n:'Manta',img:'img/op-manta.webp',vid:'media/manta-idle',tint:'magenta',r:'Epic',rc:'epic',role:'Recon · Long range',
    bio:'Named for the ray that glides in silence and strikes from below.',stats:[79,85,72,63],
    sig:'Skim low and leave a charged trail. Anyone crossing it is slowed and revealed.',
    drip:{suit:'img/manta-suit.webp',emote:'img/manta-face.webp'},
    cw:[{id:'magenta',label:'Magenta',c:'#ff4785'},
-       {id:'blue',label:'Blue',c:'#4d63ff',img:'img/op-manta-blue.webp',vid:'media/manta-blue-idle',
+       {id:'blue',label:'Blue',c:'#4d63ff',tint:'indigo',img:'img/op-manta-blue.webp',vid:'media/manta-blue-idle',
         drip:{suit:'img/manta-blue-suit.webp',emote:'img/manta-blue-face.webp',kicks:'img/manta-blue-kicks.webp'},names:{magenta:'Riptide Runner · Blue'}}],
    ab:[['Q','Tactical','Glide wake','Skim low across any surface and leave a charged trail for 4 s. Enemies who cross it are slowed and revealed.'],
        ['Z','Ultimate','Wingspan','Unfold a 14 m sonar sweep that marks every enemy in front of you and stuns the closest one for 1.5 s.'],
        ['—','Passive','Deep breath','Holds breath for 30 s and makes no sound underwater.']],
    lore:'Grew up diving the reef walls off Saltwater Flats for salvage. Manta never chases. They wait under the surface until you are right above them.'},
-  {id:'frost',n:'Frost',img:'img/op-frost.webp',vid:'media/frost-idle',r:'Rare',rc:'rare',role:'Controller · Mid range',
+  {id:'frost',n:'Frost',img:'img/op-frost.webp',vid:'media/frost-idle',tint:'ice',r:'Rare',rc:'rare',role:'Controller · Mid range',
    bio:'Named for the cold that follows the shock: everything slows, then stops.',stats:[72,76,90,68],
    sig:'Throw a charge that frosts the ground. Anyone who steps on it is stunned.',
    drip:{suit:'img/frost-suit.webp',emote:'img/frost-face.webp',kicks:'img/frost-kicks.webp'},
@@ -96,7 +101,7 @@ const OPS=[
 const OP=()=>OPS.find(o=>o.id===S.op&&!o.lock)||OPS[0];
 /* an operator as they look in the colourway picked for them: portrait, video and drip thumbnails */
 const look=o=>{const c=(o.cw||[]).find(x=>x.id===(S.cw||{})[o.id])||(o.cw||[])[0];
-  return {img:(c&&c.img)||o.img,vid:(c&&c.vid)||o.vid,drip:(c&&c.drip)||o.drip||{},names:(c&&c.names)||o.names||{},key:o.id+(c?':'+c.id:''),cw:c&&c.id}};
+  return {img:(c&&c.img)||o.img,vid:(c&&c.vid)||o.vid,drip:(c&&c.drip)||o.drip||{},names:(c&&c.names)||o.names||{},tint:TINT[(c&&c.tint)||o.tint]||TINT.magenta,key:o.id+(c?':'+c.id:''),cw:c&&c.id}};
 const nm=it=>look(OP()).names[it.id]||it.n;   // a drip item's name, as the colourway shows it
 const MODES=[
   {n:'Battle royale',s:'Squads',m:'Saltwater Flats',size:4,cap:100},
@@ -205,7 +210,7 @@ $('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" ari
 $('#op-count').textContent=`${OPS.filter(o=>!o.lock).length} / ${OPS.length} unlocked`;
 
 /* ---------------- the stage: one operator at a time ---------------- */
-const stage=$('#stage'),V='11';
+const stage=$('#stage'),V='12';
 stage.classList.add('still');
 stage.insertAdjacentHTML('afterbegin',OPS.filter(o=>o.vid).flatMap(o=>(o.cw||[{}]).map(c=>({key:o.id+(c.id?':'+c.id:''),vid:c.vid||o.vid}))).map(o=>`<div class="actor" data-act="${o.key}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
 const actor=id=>$(`.actor[data-act="${id}"]`),vidOf=id=>{const a=actor(id);return a&&a.querySelector('video')};
@@ -225,6 +230,7 @@ function showOp(anim){
   cw.innerHTML=o.cw?`<span class="lbl">Colourway</span><div class="cws">${o.cw.map(c=>`<button class="cwb" data-cw="${c.id}" aria-pressed="${c.id===on}" style="--c:${c.c}"><i></i><span>${c.label}</span></button>`).join('')}</div>`:'';
   $$('#stats .stat').forEach((s,i)=>{const v=o.stats[i],bar=s.querySelector('i');s.querySelector('b').textContent=v;bar.dataset.w=v;if(anim)bar.style.width=v+'%'});
   if(anim){const p=$('.op');p.classList.remove('swap');void p.offsetWidth;p.classList.add('swap')}
+  const t=look(o).tint,rs=document.documentElement.style;for(const k in t)rs.setProperty('--'+k,t[k]);
 }
 
 function swapTo(change){   // the new look fades in over the old one, then the old video stops
@@ -318,7 +324,7 @@ function boot(data){
   ['tier','xp','shards'].forEach(k=>{if(!Number.isFinite(S[k]))S[k]=DEF[k]});S.sound=S.sound!==false;S.started=true;
   $('#snd').setAttribute('aria-pressed',S.sound);
   showOp(false);place();render();
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.classList.remove('intro');stage.classList.remove('still')}));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.classList.remove('intro');stage.classList.remove('still');document.documentElement.classList.add('tint')}));
   $$('#stats i').forEach((i,n)=>setTimeout(()=>i.style.width=i.dataset.w+'%',250+n*90));
 }
 /* browsers only allow sound after the first click or key press */
