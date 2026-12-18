@@ -81,14 +81,22 @@ const OPS=[
        ['Z','Ultimate','Wingspan','Unfold a 14 m sonar sweep that marks every enemy in front of you and stuns the closest one for 1.5 s.'],
        ['—','Passive','Deep breath','Holds breath for 30 s and makes no sound underwater.']],
    lore:'Grew up diving the reef walls off Saltwater Flats for salvage. Manta never chases. They wait under the surface until you are right above them.'},
+  {id:'frost',n:'Frost',img:'img/op-frost.webp',vid:'media/frost-idle',r:'Rare',rc:'rare',role:'Controller · Mid range',
+   bio:'Named for the cold that follows the shock: everything slows, then stops.',stats:[72,76,90,68],
+   sig:'Throw a charge that frosts the ground. Anyone who steps on it is stunned.',
+   drip:{suit:'img/frost-suit.webp',emote:'img/frost-face.webp',kicks:'img/frost-kicks.webp'},
+   names:{abyss:'Stun Racing Jersey',magenta:'Riptide Runner · White'},
+   ab:[['Q','Tactical','Flash freeze','Throw a charge that frosts a 5 m patch of ground for 4 s. Enemies who step on it are stunned for 1 s.'],
+       ['Z','Ultimate','Whiteout','Drop the temperature around you: a 10 m storm that slows every enemy inside it by 40% for 6 s.'],
+       ['—','Passive','Thick skin','Shakes off stuns 30% faster than other operators.']],
+   lore:'Played ice hockey until the league folded, and still dresses for game night. Frost keeps the goggles on so nobody can see where they are looking.'},
   {id:'static',n:'Static',lock:'Static unlocks at battle pass tier 40'},
-  {id:'undertow',n:'Undertow',lock:'Undertow arrives in Season 02'},
   {id:'x',n:'Classified',lock:'Classified. Keep watching the water.'}
 ];
 const OP=()=>OPS.find(o=>o.id===S.op&&!o.lock)||OPS[0];
 /* an operator as they look in the colourway picked for them: portrait, video and drip thumbnails */
 const look=o=>{const c=(o.cw||[]).find(x=>x.id===(S.cw||{})[o.id])||(o.cw||[])[0];
-  return {img:(c&&c.img)||o.img,vid:(c&&c.vid)||o.vid,drip:(c&&c.drip)||o.drip||{},names:(c&&c.names)||{},key:o.id+(c?':'+c.id:''),cw:c&&c.id}};
+  return {img:(c&&c.img)||o.img,vid:(c&&c.vid)||o.vid,drip:(c&&c.drip)||o.drip||{},names:(c&&c.names)||o.names||{},key:o.id+(c?':'+c.id:''),cw:c&&c.id}};
 const nm=it=>look(OP()).names[it.id]||it.n;   // a drip item's name, as the colourway shows it
 const MODES=[
   {n:'Battle royale',s:'Squads',m:'Saltwater Flats',size:4,cap:100},
@@ -197,7 +205,7 @@ $('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" ari
 $('#op-count').textContent=`${OPS.filter(o=>!o.lock).length} / ${OPS.length} unlocked`;
 
 /* ---------------- the stage: one operator at a time ---------------- */
-const stage=$('#stage'),V='10';
+const stage=$('#stage'),V='11';
 stage.classList.add('still');
 stage.insertAdjacentHTML('afterbegin',OPS.filter(o=>o.vid).flatMap(o=>(o.cw||[{}]).map(c=>({key:o.id+(c.id?':'+c.id:''),vid:c.vid||o.vid}))).map(o=>`<div class="actor" data-act="${o.key}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
 const actor=id=>$(`.actor[data-act="${id}"]`),vidOf=id=>{const a=actor(id);return a&&a.querySelector('video')};

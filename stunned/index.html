@@ -106,6 +106,7 @@ img{max-width:100%;display:block}
 .chip>*{transform:skewX(12deg)}
 .chip.gold{background:linear-gradient(90deg,var(--volt2),var(--volt));color:#fff;border:0}
 .chip.epic{background:linear-gradient(90deg,#6a2bb8,var(--epi));color:#fff;border:0}
+.chip.rare{background:linear-gradient(90deg,#1f58c9,var(--rar));color:#fff;border:0}
 .op.swap>*{animation:opIn .45s cubic-bezier(.2,.7,.2,1) both}
 .op.swap>:nth-child(2){animation-delay:.04s}.op.swap>:nth-child(3){animation-delay:.08s}.op.swap>:nth-child(4){animation-delay:.12s}.op.swap>:nth-child(n+5){animation-delay:.16s}
 @keyframes opIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
@@ -404,7 +405,7 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
   <section class="panel" id="panel" role="tabpanel" aria-labelledby="t-loadout"></section>
 
   <section class="roster" aria-label="Operators">
-    <div class="lbl"><span>Operators</span><span id="op-count">2 / 5 unlocked</span></div>
+    <div class="lbl"><span>Operators</span><span id="op-count">3 / 5 unlocked</span></div>
     <div class="cards" id="roster"></div>
   </section>
 
@@ -437,6 +438,6 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
 <div class="cover" id="load" aria-hidden="true"><div class="load"><span class="lbl" id="l-mode">Battle royale · Squads</span><h3 id="l-map">Saltwater Flats</h3><div class="bar"><i id="l-bar" style="width:0"></i></div><p id="l-tip">Tip: a stunned enemy can't aim, reload or use abilities for the length of the stun.</p></div></div>
 <div class="cover" id="sum" aria-hidden="true"><div class="sum"><span class="lbl">Match complete</span><h3 id="u-place">Placed #3</h3><dl><div><dt>Stuns</dt><dd id="u-stun">7</dd></div><div><dt>Eliminations</dt><dd id="u-elim">4</dd></div><div><dt>XP earned</dt><dd>+420</dd></div></dl><button class="ready" id="u-go"><span>Back to lobby</span></button></div></div>
 
-<script src="lobby.js?v=10"></script>
+<script src="lobby.js?v=11"></script>
 </body>
 </html>
