@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stunned lobby</title>
-<meta name="claude:search" content="A video game lobby and character select screen for STUNNED, a Stinger game. Pick an operator (Inferno, Manta or Frost) and they idle on a dark stage, with the menu colours following them. Eyewear, a sneaker and a slide in the Assets locker are 3D models you can open and turn around before equipping. Around them you pick weapon stacks, equip assets, claim battle pass tiers, shop and ready up for matchmaking. Dark shooter and battle royale menu styling with a magenta accent.">
+<meta name="claude:search" content="A video game lobby and character select screen for STUNNED, a Stinger game. Pick an operator (Inferno, Manta or Frost) and they idle on a dark stage, with the menu colours following them; Inferno can be dragged round in a 360° view. Eyewear, a sneaker and a slide in the Assets locker are 3D models you can open and turn around before equipping. Around them you pick weapon stacks, equip assets, claim battle pass tiers, shop and ready up for matchmaking. Dark shooter and battle royale menu styling with a magenta accent.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='60,2 14,58 46,58 36,98 86,38 54,38 66,2' fill='%23ff4785'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Tomato;src:url(fonts/TomatoGrotesk-ExtraBold.woff2) format("woff2");font-weight:800;font-display:swap}
@@ -49,6 +49,10 @@ img{max-width:100%;display:block}
 .actor{position:absolute;inset:0;opacity:0;transition:opacity .35s}
 .actor.main{opacity:1}
 .stage.still .actor{transition:none}
+/* the 360° view: a canvas over the character's spot in the 1920 × 1080 frame (x 710–1210, y 150–1020) */
+.orbit{position:absolute;left:36.979%;top:13.889%;width:26.042%;height:80.556%;opacity:0;transition:opacity .35s;pointer-events:none}
+.stage.orbiting .orbit{opacity:1}.stage.orbiting .actor.main{opacity:0}
+.world.can360{cursor:grab;touch-action:pan-y}.world.grabbing{cursor:grabbing}
 .glow{position:absolute;left:49.6%;top:90%;width:46%;height:16%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--fill) 32%,transparent),rgba(140,80,255,.12) 55%,transparent)}
 .ring{position:absolute;left:49.6%;top:89.6%;width:30%;transform:translate(-50%,-50%);overflow:visible}
 .ring ellipse{fill:none}
@@ -110,6 +114,11 @@ img{max-width:100%;display:block}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;font:700 13px/1 var(--fb);letter-spacing:.1em;text-transform:uppercase;transform:skewX(-12deg);border:1px solid var(--line2)}
 .chip>*{transform:skewX(12deg)}
+.c360{color:var(--ink);background:rgba(255,255,255,.05);cursor:pointer;transition:background .15s,border-color .15s}
+.c360 svg{width:14px;height:14px}.c360 b{font:inherit}
+.c360:hover{border-color:var(--volt)}.c360[aria-pressed="true"]{background:var(--fill);border-color:var(--fill);color:#fff}
+.c360>span{display:inline-flex;align-items:center;gap:6px}
+.c360[hidden]{display:none}
 .chip.gold{background:linear-gradient(90deg,var(--volt2),var(--volt));color:#fff;border:0}
 .chip.epic{background:linear-gradient(90deg,#6a2bb8,var(--epi));color:#fff;border:0}
 .chip.rare{background:linear-gradient(90deg,#1f58c9,var(--rar));color:#fff;border:0}
@@ -411,6 +420,7 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
     <symbol id="shard" viewBox="0 0 24 24"><polygon points="12,1 21,9 12,23 3,9" fill="#ff4785"/><polygon points="12,1 21,9 12,11 3,9" fill="#ffb3cd"/><polygon points="12,11 21,9 12,23" fill="#b0124f"/></symbol>
     <symbol id="lt" viewBox="0 0 16 16"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
     <symbol id="rt" viewBox="0 0 16 16"><path d="m6 2 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <symbol id="spin" viewBox="0 0 16 16"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M12.4 1.6v2.9H9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="cube" viewBox="0 0 16 16"><path d="M8 1.5 14 4.8v6.4L8 14.5 2 11.2V4.8Z M2 4.8l6 3.3 6-3.3M8 8.1v6.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
     <symbol id="lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="8" rx="1" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="bust" viewBox="0 0 66 72"><circle cx="33" cy="22" r="13" fill="currentColor"/><path d="M4 72c2-20 13-30 29-30s27 10 29 30Z" fill="currentColor"/><text x="33" y="28" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="16" fill="#0c0918">?</text></symbol>
@@ -419,6 +429,7 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
 
 <div class="world" id="world">
   <div class="stage" id="stage">
+    <canvas class="orbit" id="orbit" width="500" height="870" aria-hidden="true"></canvas>
     <div class="glow"></div>
     <svg class="ring" viewBox="0 0 400 80" aria-hidden="true">
       <defs>
@@ -459,7 +470,7 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
   </header>
 
   <section class="op" aria-label="Selected operator">
-    <div class="chips"><span class="chip gold" id="op-r"><span>Legendary</span></span><span class="chip"><span>Season 01</span></span></div>
+    <div class="chips"><span class="chip gold" id="op-r"><span>Legendary</span></span><span class="chip"><span>Season 01</span></span><button class="chip c360" id="o360" aria-pressed="false" hidden><span><svg><use href="#spin"/></svg><b>360° view</b></span></button></div>
     <h1 class="name" id="op-name">Inferno</h1>
     <p class="role" id="op-role">Disruptor · Close quarters</p>
     <p class="bio" id="op-bio">Named for what the shock leaves behind: scorch marks and silence.</p>
@@ -519,6 +530,6 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
 <div class="cover" id="load" aria-hidden="true"><div class="load"><span class="lbl" id="l-mode">Battle royale · Squads</span><h3 id="l-map">Saltwater Flats</h3><div class="bar"><i id="l-bar" style="width:0"></i></div><p id="l-tip">Tip: a stunned enemy can't aim, reload or use abilities for the length of the stun.</p></div></div>
 <div class="cover" id="sum" aria-hidden="true"><div class="sum"><span class="lbl">Match complete</span><h3 id="u-place">Placed #3</h3><dl><div><dt>Stuns</dt><dd id="u-stun">7</dd></div><div><dt>Eliminations</dt><dd id="u-elim">4</dd></div><div><dt>XP earned</dt><dd>+420</dd></div></dl><button class="ready" id="u-go"><span>Back to lobby</span></button></div></div>
 
-<script src="lobby.js?v=16"></script>
+<script src="lobby.js?v=17"></script>
 </body>
 </html>

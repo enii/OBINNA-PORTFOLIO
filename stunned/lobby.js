@@ -68,7 +68,7 @@ const TINT={
   indigo:{volt:'#8593ff',volt2:'#3343c9',fill:'#4757f0',hot:'#6b7aff'},
   ice:{volt:'#4db2ff',volt2:'#0f5cb5',fill:'#1a7fe0',hot:'#47a2ff'}};
 const OPS=[
-  {id:'inferno',n:'Inferno',img:'img/op-inferno.webp',vid:'media/stun-idle',tint:'magenta',r:'Legendary',rc:'gold',role:'Disruptor · Close quarters',
+  {id:'inferno',n:'Inferno',img:'img/op-inferno.webp',vid:'media/stun-idle',orbit:{src:'media/inferno-orbit',n:72,per:8},tint:'magenta',r:'Legendary',rc:'gold',role:'Disruptor · Close quarters',
    bio:'Named for what the shock leaves behind: scorch marks and silence.',stats:[88,94,81,46],
    sig:'Slide in a burst of current. Anyone crossing the wake is stunned.',
    ab:[['Q','Tactical','Static kick','Slide in a burst of current. Anyone who crosses the wake is stunned for 1.2 s.'],
@@ -211,13 +211,13 @@ $('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" ari
 $('#op-count').textContent=`${OPS.filter(o=>!o.lock).length} / ${OPS.length} unlocked`;
 
 /* ---------------- the stage: one operator at a time ---------------- */
-const stage=$('#stage'),V='16';
+const stage=$('#stage'),V='17';
 stage.classList.add('still');
 stage.insertAdjacentHTML('afterbegin',OPS.filter(o=>o.vid).flatMap(o=>(o.cw||[{}]).map(c=>({key:o.id+(c.id?':'+c.id:''),vid:c.vid||o.vid}))).map(o=>`<div class="actor" data-act="${o.key}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
 const actor=id=>$(`.actor[data-act="${id}"]`),vidOf=id=>{const a=actor(id);return a&&a.querySelector('video')};
 const play=v=>{if(!v||!v.play)return;v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})};
 const cur=()=>look(OP()).key;
-const playMain=()=>play(vidOf(cur()));
+const playMain=()=>{if(!orb.on&&!orb.home)play(vidOf(cur()))};
 const place=()=>$$('.actor').forEach(a=>a.classList.toggle('main',a.dataset.act===cur()));
 
 function showOp(anim){
@@ -232,6 +232,7 @@ function showOp(anim){
   $$('#stats .stat').forEach((s,i)=>{const v=o.stats[i],bar=s.querySelector('i');s.querySelector('b').textContent=v;bar.dataset.w=v;if(anim)bar.style.width=v+'%'});
   if(anim){const p=$('.op');p.classList.remove('swap');void p.offsetWidth;p.classList.add('swap')}
   const t=look(o).tint,rs=document.documentElement.style;for(const k in t)rs.setProperty('--'+k,t[k]);
+  orbBtn();
 }
 
 function swapTo(change){   // the new look fades in over the old one, then the old video stops
@@ -240,14 +241,88 @@ function swapTo(change){   // the new look fades in over the old one, then the o
 }
 function pickOp(id){
   if(id===S.op){sfx.sel();return}
-  swapTo(()=>{S.op=id});showOp(true);render();sfx.sel();zap(.06,.3);
+  orbClose(true);swapTo(()=>{S.op=id});showOp(true);render();sfx.sel();zap(.06,.3);
 }
 function pickCw(id){   // colourway of the operator on stage
   const o=OP();if(!o.cw||!o.cw.some(c=>c.id===id))return;
   if(look(o).cw===id){sfx.sel();return}
-  swapTo(()=>{S.cw={...S.cw,[o.id]:id}});showOp(false);render();sfx.sel();zap(.05,.25);
+  orbClose(true);swapTo(()=>{S.cw={...S.cw,[o.id]:id}});showOp(false);render();sfx.sel();zap(.05,.25);
   toast(`${o.n} · ${o.cw.find(c=>c.id===id).label}`);
 }
+
+/* ---------------- 360° view: drag an operator who has an orbit (Inferno) to turn them ---------------- */
+// 72 angles, 5° apart, in strips of 8 (strip s holds angles s, s+9, s+18 …, so the first strip to arrive already covers
+// the whole turn). Each frame is cut from the 4K orbit at the idle loop's 1080p scale, so the canvas sits exactly
+// where the character stands in the video and the feet stay on the ring.
+const ocv=$('#orbit'),octx=ocv.getContext('2d'),OW=ocv.width,OH=ocv.height;
+const orb={on:false,p:0,v:0,tgt:null,auto:false,home:null,drag:null,raf:0,last:0,src:'',sheets:[],drawn:-1,told:false};
+const orbOf=()=>OP().orbit||null;
+const orbN=()=>(orbOf()||{n:72}).n;
+const pxPerFrame=()=>Math.max(4,Math.min(10,stage.clientWidth*.45/orbN()));   // a full turn is a drag across ~45% of the stage
+function orbLoad(ob){
+  if(orb.src===ob.src)return;orb.src=ob.src;orb.drawn=-1;
+  orb.sheets=Array.from({length:ob.n/ob.per},(_,s)=>{const im=new Image();im.decoding='async';
+    im.onload=()=>{im.ok=true;orb.drawn=-1;if(orb.on||orb.home)orbDraw()};im.src=`${ob.src}-${s}.webp?v=${V}`;return im});
+}
+function orbDraw(){
+  const ob=orbOf();if(!ob||!orb.sheets.length)return;
+  const n=ob.n,k=n/ob.per,f0=((Math.round(orb.p)%n)+n)%n;
+  let f=-1;for(let d=0;d<=n/2&&f<0;d++)for(const g of [f0+d,f0-d]){const i=((g%n)+n)%n;if(orb.sheets[i%k].ok){f=i;break}}   // nearest angle that has arrived
+  if(f<0||f===orb.drawn)return;orb.drawn=f;ocv.dataset.f=f;
+  octx.drawImage(orb.sheets[f%k],Math.floor(f/k)*OW,0,OW,OH,0,0,OW,OH);
+}
+function orbTick(t){
+  orb.raf=0;if(!orb.on&&!orb.home)return;
+  const dt=Math.min(50,orb.last?t-orb.last:16.7);orb.last=t;
+  if(orb.home){   // easing back to face front, then the idle loop takes over
+    const h=orb.home,q=Math.min(1,(t-h.t0)/h.dur);orb.p=h.from+(h.to-h.from)*(1-Math.pow(1-q,3));
+    if(q>=1){orb.home=null;orbDraw();orbDone();return}
+  }else if(!orb.drag){
+    if(orb.tgt!==null){orb.p+=(orb.tgt-orb.p)*Math.min(1,dt/90);if(Math.abs(orb.tgt-orb.p)<.02){orb.p=orb.tgt;orb.tgt=null}}
+    else if(Math.abs(orb.v)>.0004){orb.p+=orb.v*dt;orb.v*=Math.pow(.94,dt/16.7)}   // momentum after a flick
+    else if(orb.auto)orb.p+=dt*.006;                                                // a slow turn until someone drags: 12 s a turn
+  }
+  orbDraw();orb.raf=requestAnimationFrame(orbTick);
+}
+const orbRun=()=>{if(!orb.raf){orb.last=0;orb.raf=requestAnimationFrame(orbTick)}};
+function orbBtn(){
+  const b=$('#o360'),ob=orbOf();b.hidden=!ob;b.setAttribute('aria-pressed',orb.on);b.querySelector('b').textContent=orb.on?'Exit 360°':'360° view';
+  world.classList.toggle('can360',!!ob);
+}
+function orbOpen(auto){
+  const ob=orbOf();if(!ob||orb.on)return;
+  orbLoad(ob);if(!orb.home)orb.p=0;orb.home=null;orb.on=true;orb.v=0;orb.tgt=null;orb.auto=auto&&!reduce;orb.drawn=-1;
+  stage.classList.add('orbiting');orbDraw();orbRun();orbBtn();
+  setTimeout(()=>{if(orb.on){const v=vidOf(cur());if(v)v.pause()}},400);
+  if(!orb.told){orb.told=true;toast(matchMedia('(pointer:coarse)').matches?'Drag to turn':'Drag or ← → to turn · Esc to go back')}
+}
+function orbClose(now){
+  if(!orb.on){if(now&&orb.home){orb.home=null;orbDone()}return}
+  orb.on=false;orb.drag=null;orb.v=0;orb.tgt=null;orb.auto=false;world.classList.remove('grabbing');orbBtn();
+  const n=orbN(),p=((orb.p%n)+n)%n,to=p>n/2?n:0;
+  if(now||reduce||Math.abs(to-p)<.5){orb.p=0;orbDraw();orbDone();return}
+  orb.p=p;orb.home={from:p,to,t0:performance.now(),dur:Math.min(700,200+Math.abs(to-p)*14)};orbRun();
+}
+function orbDone(){stage.classList.remove('orbiting');playMain()}
+function orbNudge(d){orb.auto=false;orb.v=0;orb.tgt=Math.round(orb.tgt!==null?orb.tgt:orb.p)+d*3;orbRun()}   // 15° a key press
+world.addEventListener('pointerdown',e=>{
+  if(!orbOf()||e.button>0||inspOn())return;
+  orb.drag={id:e.pointerId,x:e.clientX,p0:orb.p,moved:false,hist:[[e.timeStamp,e.clientX]]};
+});
+addEventListener('pointermove',e=>{
+  const d=orb.drag;if(!d||e.pointerId!==d.id)return;
+  if(!d.moved){if(Math.abs(e.clientX-d.x)<6)return;   // a click on the stage is not a drag
+    d.moved=true;d.x=e.clientX;if(!orb.on)orbOpen(false);orb.auto=false;orb.v=0;orb.tgt=null;d.p0=orb.p;world.classList.add('grabbing')}
+  orb.p=d.p0-(e.clientX-d.x)/pxPerFrame();   // drag right and the front turns to the right
+  d.hist.push([e.timeStamp,e.clientX]);if(d.hist.length>6)d.hist.shift();orbRun();
+});
+function orbUp(e){
+  const d=orb.drag;if(!d||e.pointerId!==d.id)return;orb.drag=null;world.classList.remove('grabbing');
+  if(!d.moved||reduce)return;
+  const a=d.hist[0],z=d.hist[d.hist.length-1],dt=z[0]-a[0];
+  orb.v=dt>0&&e.timeStamp-z[0]<80?Math.max(-.08,Math.min(.08,-(z[1]-a[1])/dt/pxPerFrame())):0;orbRun();
+}
+addEventListener('pointerup',orbUp);addEventListener('pointercancel',orbUp);
 
 let tt;function toast(msg){const t=$('#toast');t.firstChild.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
 function go(tab){S.tab=tab;render();sfx.sel()}
@@ -313,6 +388,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-key]');if(!b)return;const d=b.dataset;
   if(d.view){inspect(d.view);sfx.sel()}
   else if(b.id==='i-x'){closeInsp();sfx.no()}
+  else if(b.id==='o360'){if(orb.on){orbClose();sfx.no()}else{orbOpen(true);sfx.sel()}}
   else if(b.id==='i-eq'){if(d.go){closeInsp();go('store')}else{const it=ITEM[inspId];if(owned(it.id)){S.eq[it.slot.k]=it.id;render();inspInfo();sfx.sel();zap();$('#i-x').focus()}}}
   else if(d.tab)go(d.tab);
   else if(d.key)step(d.key==='q'?-1:1);
@@ -341,6 +417,7 @@ document.addEventListener('keydown',e=>{
     return}
   if($('#sum').classList.contains('on')||$('#load').classList.contains('on')||$('#found').classList.contains('on'))return;
   const k=e.key.toLowerCase(),inBtn=document.activeElement&&document.activeElement.tagName==='BUTTON';
+  if(orb.on&&(k==='escape'||k==='arrowleft'||k==='arrowright')){e.preventDefault();if(k==='escape'){orbClose();sfx.no()}else orbNudge(k==='arrowleft'?1:-1);return}
   if(k==='q')step(-1);else if(k==='e')step(1);
   else if(k==='m')$('#snd').click();
   else if(k==='escape'&&Q.on)cancel();
