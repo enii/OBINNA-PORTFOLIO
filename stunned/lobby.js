@@ -46,8 +46,8 @@ const DRIP=[
     {id:'reef',n:'Stinger Fit · Reef',r:'epi',f:'sepia(.6) hue-rotate(140deg) saturate(2.6) brightness(1.1)',lock:'Store'}]},
   {k:'kicks',l:'Kicks',items:[
     {id:'white',n:'STUN Runner · White',r:'epi',m:'sneakers',img:'img/item-runner-white.webp',d:'Chunky trail runners on a lugged sole. All white, with tonal flames.'},
-    {id:'flame',n:'STUN Runner · Blue Flame',r:'leg',m:'sneakers',tex:{Sneaker_R:'models/sneaker-r-flame.jpg'},img:'img/item-runner-flame.webp',d:'A navy upper with blue flames climbing out of the sole.'},
-    {id:'ice',n:'STUN Runner · Ice',r:'rar',m:'sneakers',mat:{Sneaker_R:'#a8d6ff'},img:'img/item-runner-ice.webp',lock:'Store',d:'The White runners dipped in pale ice blue.'},
+    {id:'flame',n:'STUN Runner · Blue Flame',r:'leg',m:'sneakers',tex:{Sneaker_L:'models/sneaker-l-flame.jpg',Sneaker_R:'models/sneaker-r-flame.jpg'},img:'img/item-runner-flame.webp',d:'A navy upper with blue flames climbing out of the sole.'},
+    {id:'ice',n:'STUN Runner · Ice',r:'rar',m:'sneakers',mat:{Sneaker_L:'#a8d6ff',Sneaker_R:'#a8d6ff'},img:'img/item-runner-ice.webp',lock:'Store',d:'The White runners dipped in pale ice blue.'},
     {id:'slide',n:'STUN Slide · Onyx',s:'Onyx slide',r:'leg',m:'slides',img:'img/item-slide.webp',d:'A one-piece foam slide on a rocker sole, in onyx black.'}]},
   {k:'emote',l:'Emote',img:'img/drip-face.webp',items:[
     {id:'shuffle',n:'Static Shuffle',r:'rar'},
@@ -211,7 +211,7 @@ $('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" ari
 $('#op-count').textContent=`${OPS.filter(o=>!o.lock).length} / ${OPS.length} unlocked`;
 
 /* ---------------- the stage: one operator at a time ---------------- */
-const stage=$('#stage'),V='16';
+const stage=$('#stage'),V='17';
 stage.classList.add('still');
 stage.insertAdjacentHTML('afterbegin',OPS.filter(o=>o.vid).flatMap(o=>(o.cw||[{}]).map(c=>({key:o.id+(c.id?':'+c.id:''),vid:c.vid||o.vid}))).map(o=>`<div class="actor" data-act="${o.key}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
 const actor=id=>$(`.actor[data-act="${id}"]`),vidOf=id=>{const a=actor(id);return a&&a.querySelector('video')};
