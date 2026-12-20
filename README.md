@@ -257,7 +257,7 @@ A character select and lobby screen for STUNNED, a Stinger game, at `/stunned/` 
 ```
 stunned/index.html                  the page and its styles
 stunned/lobby.js                    the data (loadouts, drip, battle pass, store) and everything interactive
-stunned/media/stun-idle.*           Inferno's idle loop (.mp4, .webm and the -poster.jpg still): the 5.9 s FitFight Inferno SweatSet Flames loop (v22), used as it is; near-black lifted to true black
+stunned/media/stun-idle.*           Inferno's idle loop (.mp4, .webm and the -poster.jpg still): the 5.9 s 4K FitFight Inferno Flames Cycles render (v2 loop), cropped to the other loops' framing (`crop=2984:1678:439:228` on the 4K frame, so the feet meet the floor ring) and kept at 2560 × 1440 for sharper detail; near-black lifted to true black
 stunned/media/manta-idle.*          Manta's idle loop: the 2 s FitFight Turtleneck TintLens idle (v23) played three times, so the restart comes every 6 s
 stunned/media/manta-blue-idle.*     Manta's blue colourway, made the same way from the FitFight TurtleneckBlue TintLens idle (v24)
 stunned/media/frost-idle.*          Frost's idle loop, from the FitFight HockeyDenim Goggles idle (v18)
