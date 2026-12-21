@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stunned lobby</title>
-<meta name="claude:search" content="A video game lobby and character select screen for STUNNED, a Stinger game. Pick an operator (Inferno, Manta or Frost) and they idle on a dark stage, with the menu colours following them; Manta in the magenta base set can be dragged round in a 360° view. Eyewear, sneakers and a slide in the Assets locker are 3D models you can open and turn around before equipping. Around them you pick weapon stacks, equip assets, claim battle pass tiers, shop and ready up for matchmaking. Dark shooter and battle royale menu styling with a magenta accent.">
+<meta name="claude:search" content="A video game lobby and character select screen for STUNNED, a Stinger game. Pick an operator (Inferno, Manta or Frost) and they idle on a dark stage, with the menu colours following them; Manta's magenta base set stands on a slowly turning turntable that can be stopped and dragged round. Eyewear, sneakers and a slide in the Assets locker are 3D models you can open and turn around before equipping. Around them you pick weapon stacks, equip assets, claim battle pass tiers, shop and ready up for matchmaking. Dark shooter and battle royale menu styling with a magenta accent.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='60,2 14,58 46,58 36,98 86,38 54,38 66,2' fill='%23ff4785'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Tomato;src:url(fonts/TomatoGrotesk-ExtraBold.woff2) format("woff2");font-weight:800;font-display:swap}
@@ -49,9 +49,9 @@ img{max-width:100%;display:block}
 .actor{position:absolute;inset:0;opacity:0;transition:opacity .35s}
 .actor.main{opacity:1}
 .stage.still .actor{transition:none}
-/* the 360° view: a canvas over the character's spot in the 1920 × 1080 frame (x 699–1221, y 120–1020) */
+/* the turntable (a look with an orbit, in place of a video): a canvas over the character's spot in the 1920 × 1080 frame (x 699–1221, y 120–1020) */
 .orbit{position:absolute;left:36.40625%;top:11.1111%;width:27.1875%;height:83.3333%;opacity:0;transition:opacity .35s;pointer-events:none}
-.stage.orbiting .orbit{opacity:1}.stage.orbiting .actor.main{opacity:0}
+.stage.turn .orbit{opacity:1}
 .world.can360{cursor:grab;touch-action:pan-y}.world.grabbing{cursor:grabbing}
 .glow{position:absolute;left:49.6%;top:90%;width:46%;height:16%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--fill) 32%,transparent),rgba(140,80,255,.12) 55%,transparent)}
 .ring{position:absolute;left:49.6%;top:89.6%;width:30%;transform:translate(-50%,-50%);overflow:visible}
@@ -470,7 +470,7 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
   </header>
 
   <section class="op" aria-label="Selected operator">
-    <div class="chips"><span class="chip gold" id="op-r"><span>Legendary</span></span><span class="chip"><span>Season 01</span></span><button class="chip c360" id="o360" aria-pressed="false" hidden><span><svg><use href="#spin"/></svg><b>360° view</b></span></button></div>
+    <div class="chips"><span class="chip gold" id="op-r"><span>Legendary</span></span><span class="chip"><span>Season 01</span></span><button class="chip c360" id="o360" aria-pressed="false" hidden><span><svg><use href="#spin"/></svg><b>360° spin</b></span></button></div>
     <h1 class="name" id="op-name">Inferno</h1>
     <p class="role" id="op-role">Disruptor · Close quarters</p>
     <p class="bio" id="op-bio">Named for what the shock leaves behind: scorch marks and silence.</p>
@@ -530,6 +530,6 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
 <div class="cover" id="load" aria-hidden="true"><div class="load"><span class="lbl" id="l-mode">Battle royale · Squads</span><h3 id="l-map">Saltwater Flats</h3><div class="bar"><i id="l-bar" style="width:0"></i></div><p id="l-tip">Tip: a stunned enemy can't aim, reload or use abilities for the length of the stun.</p></div></div>
 <div class="cover" id="sum" aria-hidden="true"><div class="sum"><span class="lbl">Match complete</span><h3 id="u-place">Placed #3</h3><dl><div><dt>Stuns</dt><dd id="u-stun">7</dd></div><div><dt>Eliminations</dt><dd id="u-elim">4</dd></div><div><dt>XP earned</dt><dd>+420</dd></div></dl><button class="ready" id="u-go"><span>Back to lobby</span></button></div></div>
 
-<script src="lobby.js?v=19"></script>
+<script src="lobby.js?v=20"></script>
 </body>
 </html>
