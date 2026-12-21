@@ -75,7 +75,7 @@ const OPS=[
        ['Z','Ultimate','Discharge','Release everything stored in the suit: an 8 m ring that stuns every enemy inside it for 2 s.'],
        ['—','Passive','Cold blooded','Immune to your own stuns. Swims 20% faster than other operators.']],
    lore:'A former open-water champion who traded medals for contracts. They took the name Inferno after the first job, and nobody has asked why. Low, fast, and already gone by the time the shock lands.'},
-  {id:'manta',n:'Manta',img:'img/op-manta.webp',vid:'media/manta-turn',tint:'magenta',r:'Epic',rc:'epic',role:'Recon · Long range',
+  {id:'manta',n:'Manta',img:'img/op-manta.webp',vid:'media/manta-turn',turn:1,tint:'magenta',r:'Epic',rc:'epic',role:'Recon · Long range',
    bio:'Named for the ray that glides in silence and strikes from below.',stats:[79,85,72,63],
    sig:'Skim low and leave a charged trail. Anyone crossing it is slowed and revealed.',
    drip:{suit:'img/manta-suit.webp',emote:'img/manta-face.webp'},
@@ -86,7 +86,7 @@ const OPS=[
        ['Z','Ultimate','Wingspan','Unfold a 14 m sonar sweep that marks every enemy in front of you and stuns the closest one for 1.5 s.'],
        ['—','Passive','Deep breath','Holds breath for 30 s and makes no sound underwater.']],
    lore:'Grew up diving the reef walls off Saltwater Flats for salvage. Manta never chases. They wait under the surface until you are right above them.'},
-  {id:'frost',n:'Frost',img:'img/op-frost.webp',vid:'media/frost-idle',tint:'ice',r:'Rare',rc:'rare',role:'Controller · Mid range',
+  {id:'frost',n:'Frost',img:'img/op-frost.webp',vid:'media/frost-turn',turn:1,tint:'ice',r:'Rare',rc:'rare',role:'Controller · Mid range',
    bio:'Named for the cold that follows the shock: everything slows, then stops.',stats:[72,76,90,68],
    sig:'Throw a charge that frosts the ground. Anyone who steps on it is stunned.',
    drip:{suit:'img/frost-suit.webp',emote:'img/frost-face.webp'},
@@ -101,7 +101,7 @@ const OPS=[
 const OP=()=>OPS.find(o=>o.id===S.op&&!o.lock)||OPS[0];
 /* an operator as they look in the colourway picked for them: portrait, video and drip thumbnails */
 const look=o=>{const c=(o.cw||[]).find(x=>x.id===(S.cw||{})[o.id])||(o.cw||[])[0];
-  return {img:(c&&c.img)||o.img,vid:(c&&c.vid)||o.vid,drip:(c&&c.drip)||o.drip||{},names:(c&&c.names)||o.names||{},tint:TINT[(c&&c.tint)||o.tint]||TINT.magenta,key:o.id+(c?':'+c.id:''),cw:c&&c.id}};
+  return {img:(c&&c.img)||o.img,vid:(c&&c.vid)||o.vid,drip:(c&&c.drip)||o.drip||{},names:(c&&c.names)||o.names||{},tint:TINT[(c&&c.tint)||o.tint]||TINT.magenta,key:o.id+(c?':'+c.id:''),cw:c&&c.id,turn:c&&c.vid?!!c.turn:!!o.turn}};
 const nm=it=>look(OP()).names[it.id]||it.n;   // a drip item's name, as the colourway shows it
 const MODES=[
   {n:'Battle royale',s:'Squads',m:'Saltwater Flats',size:4,cap:100},
@@ -211,7 +211,7 @@ $('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" ari
 $('#op-count').textContent=`${OPS.filter(o=>!o.lock).length} / ${OPS.length} unlocked`;
 
 /* ---------------- the stage: one operator at a time ---------------- */
-const stage=$('#stage'),V='21';
+const stage=$('#stage'),V='22';
 stage.classList.add('still');
 stage.insertAdjacentHTML('afterbegin',OPS.filter(o=>o.vid).flatMap(o=>(o.cw||[{}]).map(c=>({key:o.id+(c.id?':'+c.id:''),vid:c.vid||o.vid}))).map(o=>`<div class="actor" data-act="${o.key}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
 const actor=id=>$(`.actor[data-act="${id}"]`),vidOf=id=>{const a=actor(id);return a&&a.querySelector('video')};
@@ -234,8 +234,26 @@ function showOp(anim){
   const t=look(o).tint,rs=document.documentElement.style;for(const k in t)rs.setProperty('--'+k,t[k]);
 }
 
+/* The turntables (looks with turn: Manta's magenta base set and Frost) all make one turn in the same time from the same angle,
+   so they keep to one clock: switching from one to another starts the new one at the exact point the old one had reached, and
+   while an idle loop is on stage the clock keeps running, so the next turntable picks up where the turn would be by then. */
+const TURN={t:0,at:0,lag:.05};   // the turn's time when last anchored, when that was, and how long a seek takes here
+const turnNow=()=>TURN.at?TURN.t+(performance.now()-TURN.at)/1000:0;
+function syncTurn(v,tries=3){   // seek to the clock (allowing for the seek itself), then check and correct once or twice
+  const d=v.duration;if(!(d>0)){v.addEventListener('loadedmetadata',()=>syncTurn(v,tries),{once:true});return}
+  const t0=performance.now();v.currentTime=(turnNow()+TURN.lag)%d;
+  v.addEventListener('seeked',()=>{
+    TURN.lag=Math.min(.4,Math.max(.01,(performance.now()-t0)/1000));
+    const off=((v.currentTime-turnNow())%d+d*1.5)%d-d/2;   // ahead (+) or behind (−) of the clock, across the loop point
+    if(Math.abs(off)>.04&&tries>1&&v===vidOf(cur()))syncTurn(v,tries-1);
+  },{once:true});
+}
 function swapTo(change){   // the new look fades in over the old one, then the old video stops
-  const old=vidOf(cur());change();const now=vidOf(cur());play(now);place();
+  const old=vidOf(cur());
+  if(look(OP()).turn&&old&&old.duration>0){TURN.t=old.currentTime;TURN.at=performance.now()}   // anchor the clock to the turntable leaving
+  change();const now=vidOf(cur());
+  if(now&&look(OP()).turn)syncTurn(now);
+  play(now);place();
   setTimeout(()=>{if(old&&old!==vidOf(cur()))old.pause()},400);
 }
 function pickOp(id){
