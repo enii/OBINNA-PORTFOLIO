@@ -75,11 +75,11 @@ const OPS=[
        ['Z','Ultimate','Discharge','Release everything stored in the suit: an 8 m ring that stuns every enemy inside it for 2 s.'],
        ['—','Passive','Cold blooded','Immune to your own stuns. Swims 20% faster than other operators.']],
    lore:'A former open-water champion who traded medals for contracts. They took the name Inferno after the first job, and nobody has asked why. Low, fast, and already gone by the time the shock lands.'},
-  {id:'manta',n:'Manta',img:'img/op-manta.webp',tint:'magenta',r:'Epic',rc:'epic',role:'Recon · Long range',
+  {id:'manta',n:'Manta',img:'img/op-manta.webp',vid:'media/manta-turn',tint:'magenta',r:'Epic',rc:'epic',role:'Recon · Long range',
    bio:'Named for the ray that glides in silence and strikes from below.',stats:[79,85,72,63],
    sig:'Skim low and leave a charged trail. Anyone crossing it is slowed and revealed.',
    drip:{suit:'img/manta-suit.webp',emote:'img/manta-face.webp'},
-   cw:[{id:'magenta',label:'Magenta',c:'#ff4785',orbit:{src:'media/manta-orbit',n:80,per:8}},   // the base set stands on a turntable
+   cw:[{id:'magenta',label:'Magenta',c:'#ff4785'},
        {id:'blue',label:'Blue',c:'#4d63ff',tint:'indigo',img:'img/op-manta-blue.webp',vid:'media/manta-blue-idle',
         drip:{suit:'img/manta-blue-suit.webp',emote:'img/manta-blue-face.webp'}}],
    ab:[['Q','Tactical','Glide wake','Skim low across any surface and leave a charged trail for 4 s. Enemies who cross it are slowed and revealed.'],
@@ -101,7 +101,7 @@ const OPS=[
 const OP=()=>OPS.find(o=>o.id===S.op&&!o.lock)||OPS[0];
 /* an operator as they look in the colourway picked for them: portrait, video and drip thumbnails */
 const look=o=>{const c=(o.cw||[]).find(x=>x.id===(S.cw||{})[o.id])||(o.cw||[])[0];
-  return {img:(c&&c.img)||o.img,vid:(c&&c.vid)||o.vid,drip:(c&&c.drip)||o.drip||{},names:(c&&c.names)||o.names||{},tint:TINT[(c&&c.tint)||o.tint]||TINT.magenta,key:o.id+(c?':'+c.id:''),cw:c&&c.id,orbit:(c?c.orbit:o.orbit)||null}};
+  return {img:(c&&c.img)||o.img,vid:(c&&c.vid)||o.vid,drip:(c&&c.drip)||o.drip||{},names:(c&&c.names)||o.names||{},tint:TINT[(c&&c.tint)||o.tint]||TINT.magenta,key:o.id+(c?':'+c.id:''),cw:c&&c.id}};
 const nm=it=>look(OP()).names[it.id]||it.n;   // a drip item's name, as the colourway shows it
 const MODES=[
   {n:'Battle royale',s:'Squads',m:'Saltwater Flats',size:4,cap:100},
@@ -211,13 +211,13 @@ $('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" ari
 $('#op-count').textContent=`${OPS.filter(o=>!o.lock).length} / ${OPS.length} unlocked`;
 
 /* ---------------- the stage: one operator at a time ---------------- */
-const stage=$('#stage'),V='20';
+const stage=$('#stage'),V='21';
 stage.classList.add('still');
-stage.insertAdjacentHTML('afterbegin',OPS.flatMap(o=>(o.cw||[{}]).map(c=>({key:o.id+(c.id?':'+c.id:''),vid:c.vid||o.vid}))).filter(o=>o.vid).map(o=>`<div class="actor" data-act="${o.key}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
+stage.insertAdjacentHTML('afterbegin',OPS.filter(o=>o.vid).flatMap(o=>(o.cw||[{}]).map(c=>({key:o.id+(c.id?':'+c.id:''),vid:c.vid||o.vid}))).map(o=>`<div class="actor" data-act="${o.key}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
 const actor=id=>$(`.actor[data-act="${id}"]`),vidOf=id=>{const a=actor(id);return a&&a.querySelector('video')};
 const play=v=>{if(!v||!v.play)return;v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})};
 const cur=()=>look(OP()).key;
-const playMain=()=>{play(vidOf(cur()));orbRun()};
+const playMain=()=>play(vidOf(cur()));
 const place=()=>$$('.actor').forEach(a=>a.classList.toggle('main',a.dataset.act===cur()));
 
 function showOp(anim){
@@ -232,7 +232,6 @@ function showOp(anim){
   $$('#stats .stat').forEach((s,i)=>{const v=o.stats[i],bar=s.querySelector('i');s.querySelector('b').textContent=v;bar.dataset.w=v;if(anim)bar.style.width=v+'%'});
   if(anim){const p=$('.op');p.classList.remove('swap');void p.offsetWidth;p.classList.add('swap')}
   const t=look(o).tint,rs=document.documentElement.style;for(const k in t)rs.setProperty('--'+k,t[k]);
-  orbLook();
 }
 
 function swapTo(change){   // the new look fades in over the old one, then the old video stops
@@ -249,71 +248,6 @@ function pickCw(id){   // colourway of the operator on stage
   swapTo(()=>{S.cw={...S.cw,[o.id]:id}});showOp(false);render();sfx.sel();zap(.05,.25);
   toast(`${o.n} · ${o.cw.find(c=>c.id===id).label}`);
 }
-
-/* ---------------- turntable: a look with an orbit (Manta's magenta base set) stands on a turntable instead of an idle loop ---------------- */
-// It turns slowly by itself (12 s a turn) until someone touches it: pressing the stage stops it, and dragging turns it, with a
-// little momentum. The 360° spin button starts and stops the turn. The frames are 80 angles, 4.5° apart, cut from the 4K
-// turntable with the idle loops' framing at 1440p, in strips of 8 (strip s holds angles s, s+10, s+20 …, so the first strip to
-// arrive already covers the whole turn); the canvas sits where the character stands in the videos, feet on the ring.
-const ocv=$('#orbit'),octx=ocv.getContext('2d'),OW=ocv.width,OH=ocv.height,SHEETS={};
-const orb={p:0,v:0,auto:false,drag:null,raf:0,last:0,drawn:-1};
-const orbOf=()=>look(OP()).orbit;
-const pxPerFrame=n=>Math.max(4,Math.min(10,stage.clientWidth*.45/n));   // a full turn is a drag across ~45% of the stage
-const sheets=ob=>SHEETS[ob.src]||(SHEETS[ob.src]=Array.from({length:ob.n/ob.per},(_,s)=>{const im=new Image();im.decoding='async';
-  im.onload=()=>{im.ok=true;if(orbOf()===ob){orb.drawn=-1;orbDraw()}};im.src=`${ob.src}-${s}.webp?v=${V}`;return im}));
-function orbDraw(){
-  const ob=orbOf();if(!ob)return;const sh=sheets(ob),n=ob.n,k=n/ob.per,f0=((Math.round(orb.p)%n)+n)%n;
-  let f=-1;for(let d=0;d<=n/2&&f<0;d++)for(const g of [f0+d,f0-d]){const i=((g%n)+n)%n;if(sh[i%k].ok){f=i;break}}   // nearest angle that has arrived
-  if(f<0||f===orb.drawn)return;orb.drawn=f;ocv.dataset.f=f;
-  octx.drawImage(sh[f%k],Math.floor(f/k)*OW,0,OW,OH,0,0,OW,OH);
-  stage.classList.add('turn');   // shown once there is a frame
-}
-function orbTick(t){
-  orb.raf=0;const ob=orbOf();if(!ob||inspOn()||document.hidden)return;   // closing the inspect view or coming back restarts it
-  const dt=Math.min(50,orb.last?t-orb.last:16.7);orb.last=t;
-  if(!orb.drag){
-    if(Math.abs(orb.v)>.0004){orb.p+=orb.v*dt;orb.v*=Math.pow(.94,dt/16.7)}   // momentum after a flick
-    else if(orb.auto)orb.p+=dt*ob.n/12000;
-  }
-  orbDraw();
-  if(orb.drag||orb.auto||Math.abs(orb.v)>.0004)orb.raf=requestAnimationFrame(orbTick);   // rests when nothing moves
-}
-const orbRun=()=>{if(!orb.raf&&orbOf()){orb.last=0;orb.raf=requestAnimationFrame(orbTick)}};
-function orbBtn(){
-  const b=$('#o360'),ob=orbOf();b.hidden=!ob;b.setAttribute('aria-pressed',!!ob&&orb.auto);
-  world.classList.toggle('can360',!!ob);
-}
-function orbSpin(on){orb.auto=on;orb.v=0;orbBtn();orbRun()}
-function orbLook(){   // the look on stage changed: a turntable starts facing front and turning (still, with reduced motion)
-  const ob=orbOf();orb.p=0;orb.v=0;orb.drag=null;orb.drawn=-1;orb.auto=!!ob&&!reduce;world.classList.remove('grabbing');
-  if(ob)orbDraw();else stage.classList.remove('turn');
-  orbBtn();orbRun();
-}
-world.addEventListener('pointerdown',e=>{
-  const ob=orbOf();if(!ob||e.button>0||inspOn())return;
-  if(orb.auto)orbSpin(false);orb.v=0;   // touching it stops the turn
-  orb.drag={id:e.pointerId,x:e.clientX,p0:orb.p,moved:false,hist:[[e.timeStamp,e.clientX]]};
-});
-addEventListener('pointermove',e=>{
-  const d=orb.drag,ob=orbOf();if(!d||!ob||e.pointerId!==d.id)return;
-  if(!d.moved){if(Math.abs(e.clientX-d.x)<6)return;   // a click on the stage is not a drag
-    d.moved=true;d.x=e.clientX;d.p0=orb.p;world.classList.add('grabbing')}
-  orb.p=d.p0+(e.clientX-d.x)/pxPerFrame(ob.n);   // drag right and the front turns to the right, the way the turntable runs
-  d.hist.push([e.timeStamp,e.clientX]);if(d.hist.length>6)d.hist.shift();orbRun();
-});
-function orbUp(e){
-  const d=orb.drag,ob=orbOf();if(!d||e.pointerId!==d.id)return;orb.drag=null;world.classList.remove('grabbing');
-  if(!d.moved||reduce||!ob)return;
-  const a=d.hist[0],z=d.hist[d.hist.length-1],dt=z[0]-a[0];
-  orb.v=dt>0&&e.timeStamp-z[0]<80?Math.max(-.08,Math.min(.08,(z[1]-a[1])/dt/pxPerFrame(ob.n))):0;orbRun();
-}
-addEventListener('pointerup',orbUp);addEventListener('pointercancel',orbUp);
-function preload(e){   // pointing at (or tabbing to) a look with a turntable starts loading its frames
-  const c=e.target.closest&&e.target.closest('[data-op],[data-cw]');if(!c)return;
-  const o=c.dataset.op?OPS.find(x=>x.id===c.dataset.op):OP(),w=o&&!o.lock&&(o.cw||[]).find(x=>x.id===(c.dataset.cw||(S.cw||{})[o.id]))||(o&&(o.cw||[])[0]);
-  const ob=(w&&w.orbit)||(o&&!o.cw&&o.orbit);if(ob)sheets(ob);
-}
-['pointerover','focusin'].forEach(t=>document.addEventListener(t,preload));
 
 let tt;function toast(msg){const t=$('#toast');t.firstChild.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
 function go(tab){S.tab=tab;render();sfx.sel()}
@@ -379,7 +313,6 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-key]');if(!b)return;const d=b.dataset;
   if(d.view){inspect(d.view);sfx.sel()}
   else if(b.id==='i-x'){closeInsp();sfx.no()}
-  else if(b.id==='o360'){orbSpin(!orb.auto);orb.auto?sfx.sel():sfx.no()}
   else if(b.id==='i-eq'){if(d.go){closeInsp();go('store')}else{const it=ITEM[inspId];if(owned(it.id)){S.eq[it.slot.k]=it.id;render();inspInfo();sfx.sel();zap();$('#i-x').focus()}}}
   else if(d.tab)go(d.tab);
   else if(d.key)step(d.key==='q'?-1:1);
