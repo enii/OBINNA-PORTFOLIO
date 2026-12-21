@@ -68,7 +68,7 @@ const TINT={
   indigo:{volt:'#8593ff',volt2:'#3343c9',fill:'#4757f0',hot:'#6b7aff'},
   ice:{volt:'#4db2ff',volt2:'#0f5cb5',fill:'#1a7fe0',hot:'#47a2ff'}};
 const OPS=[
-  {id:'inferno',n:'Inferno',img:'img/op-inferno.webp',vid:'media/stun-idle',tint:'magenta',r:'Legendary',rc:'gold',role:'Disruptor · Close quarters',
+  {id:'inferno',n:'Inferno',img:'img/op-inferno.webp',vid:'media/inferno-turn',turn:1,tint:'magenta',r:'Legendary',rc:'gold',role:'Disruptor · Close quarters',
    bio:'Named for what the shock leaves behind: scorch marks and silence.',stats:[88,94,81,46],
    sig:'Slide in a burst of current. Anyone crossing the wake is stunned.',
    ab:[['Q','Tactical','Static kick','Slide in a burst of current. Anyone who crosses the wake is stunned for 1.2 s.'],
@@ -211,7 +211,7 @@ $('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" ari
 $('#op-count').textContent=`${OPS.filter(o=>!o.lock).length} / ${OPS.length} unlocked`;
 
 /* ---------------- the stage: one operator at a time ---------------- */
-const stage=$('#stage'),V='22';
+const stage=$('#stage'),V='23';
 stage.classList.add('still');
 stage.insertAdjacentHTML('afterbegin',OPS.filter(o=>o.vid).flatMap(o=>(o.cw||[{}]).map(c=>({key:o.id+(c.id?':'+c.id:''),vid:c.vid||o.vid}))).map(o=>`<div class="actor" data-act="${o.key}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
 const actor=id=>$(`.actor[data-act="${id}"]`),vidOf=id=>{const a=actor(id);return a&&a.querySelector('video')};
@@ -234,7 +234,7 @@ function showOp(anim){
   const t=look(o).tint,rs=document.documentElement.style;for(const k in t)rs.setProperty('--'+k,t[k]);
 }
 
-/* The turntables (looks with turn: Manta's magenta base set and Frost) all make one turn in the same time from the same angle,
+/* The turntables (looks with turn: Inferno, Manta's magenta base set and Frost) all make one turn in the same time from the same angle,
    so they keep to one clock: switching from one to another starts the new one at the exact point the old one had reached, and
    while an idle loop is on stage the clock keeps running, so the next turntable picks up where the turn would be by then. */
 const TURN={t:0,at:0,lag:.05};   // the turn's time when last anchored, when that was, and how long a seek takes here
