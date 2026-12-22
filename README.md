@@ -258,7 +258,7 @@ A character select and lobby screen for STUNNED, a Stinger game, at `/stunned/` 
 stunned/index.html                  the page and its styles
 stunned/lobby.js                    the data (loadouts, drip, battle pass, store) and everything interactive
 stunned/media/inferno-turn.*        Inferno (.mp4, .webm and the -poster.jpg still): the 4K Cycles FitFight Turntable Inferno Flames, one full turn in 8 s, cropped to the stage's framing (`crop=2984:1678:439:228` on the 4K frame, so the feet meet the floor ring) and kept at 2560 × 1440 for sharper detail; near-black lifted to true black
-stunned/media/manta-turn.*          Manta's magenta base set: the 4K Cycles FitFight Turntable BaseSet Turtleneck, made the same way
+stunned/media/manta-turn.*          Manta's magenta base set: the 4K Cycles FitFight Turntable BaseSet Turtleneck (v2, plain shorts), made the same way
 stunned/media/manta-blue-idle.*     Manta's blue colourway, made the same way from the FitFight TurtleneckBlue TintLens idle (v24)
 stunned/media/frost-turn.*          Frost: the 4K Cycles FitFight Turntable HockeyDenim (v2, with the all-black balaclava), made the same way
 stunned/img/                        roster portraits (op-*.webp) and outfit and emote thumbnails (Manta's are manta-*.webp, the blue colourway's manta-blue-*.webp, Frost's frost-*.webp), cut from the loops; item-*.webp are renders of the 3D items
