@@ -147,6 +147,10 @@ window.BOOKS =
       {
         "src": "assets/images/elizabeth-street-a04-elevations.webp",
         "alt": "Elizabeth Street, elevations (1:100): the west dwellings front and back and the east dwellings front and back, each a row of seven two-storey terraces, with the levels marked: NGL 0, FFL 150, FCL 2700, FFL-G 2850 and Level 3 at 5400. The fronts show garage doors and entries under 75 mm Hebel PowerPanel walls with timber cladding, landscape planters to the upper windows and the bin storage and palisade boundary fence at the end; the backs show multi-panel sliding glass doors below and double-glazed awning windows above."
+      },
+      {
+        "src": "assets/images/elizabeth-street-a05-3d-view.webp",
+        "alt": "Elizabeth Street, 3D view (sheet A05, not to scale): a line drawing from above of the dwelling at the street end of a row. The roof and the upper walls are drawn see-through, showing the stair, bathroom, wardrobe and bedrooms inside. Below, vertical timber cladding wraps the ground floor, with the garage and front door facing the common driveway and planters under the upper windows. The bin enclosure sits beside the side door behind a timber batten fence; the next dwelling continues to the right and the opposite row begins at the lower right."
       }
     ]
   },
