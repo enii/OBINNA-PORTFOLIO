@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stunned lobby</title>
-<meta name="claude:search" content="A video game lobby and character select screen for STUNNED, a Stinger game. Pick an operator (Inferno, Manta or Frost) and they turn slowly on a turntable on a dark stage, with the menu colours following them; the turntables are kept in step, so switching operator carries the angle over. Eyewear, sneakers and a slide in the Assets locker are 3D models you can open and turn around before equipping. Around them you pick weapon stacks, equip assets, claim battle pass tiers, shop and ready up for matchmaking. Dark shooter and battle royale menu styling with a magenta accent.">
+<meta name="claude:search" content="A video game lobby and character select screen for STUNNED, a Stinger game. Pick an operator (Inferno, Manta or Frost) and they turn slowly on a turntable on a dark stage, with the menu colours following them; switching pours the new operator in from where you click, the turntables are kept in step so the angle carries over, and on the Assets tab the camera moves in on what you're dressing. Eyewear, sneakers and a slide in the Assets locker are 3D models you can open and turn around before equipping. Around them you pick weapon stacks, equip assets, claim battle pass tiers, shop and ready up for matchmaking. Dark shooter and battle royale menu styling with a magenta accent.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='60,2 14,58 46,58 36,98 86,38 54,38 66,2' fill='%23ff4785'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Tomato;src:url(fonts/TomatoGrotesk-ExtraBold.woff2) format("woff2");font-weight:800;font-display:swap}
@@ -42,13 +42,16 @@ img{max-width:100%;display:block}
 .lbl{font:600 13px/1.2 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .r-leg{--r:var(--leg)}.r-epi{--r:var(--epi)}.r-rar{--r:var(--rar)}.r-unc{--r:var(--unc)}
 
-/* ---------- the stage: operator idle loops and the floor ring ---------- */
+/* ---------- the stage: operator turntables and the floor ring; the camera (--tx, --ty, --s) is moved from lobby.js ---------- */
 .world{position:fixed;inset:0;overflow:hidden;container-type:size;background:#000}
-.stage{position:absolute;left:50%;bottom:2%;height:90vh;width:calc(90vh*1.7778);height:90cqh;width:calc(90cqh*1.7778);transform:translateX(-50%)}
+.stage{position:absolute;left:50%;bottom:2%;height:90vh;width:calc(90vh*1.7778);height:90cqh;width:calc(90cqh*1.7778);
+  transform:translateX(-50%) translate(var(--tx,0px),var(--ty,0px)) scale(var(--s,1));transform-origin:0 0;transition:transform 1.1s cubic-bezier(.7,0,.16,1)}
+.stage.still,.stage.nocam{transition:none}
 .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .actor{position:absolute;inset:0;opacity:0;transition:opacity .35s}
-.actor.main{opacity:1}
-.stage.still .actor{transition:none}
+.actor.main{opacity:1;z-index:2}
+.actor.prev{opacity:1;z-index:1}
+.stage.still .actor,.stage.pouring .actor{transition:none}
 .glow{position:absolute;left:49.6%;top:90%;width:46%;height:16%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--fill) 32%,transparent),rgba(140,80,255,.12) 55%,transparent)}
 .ring{position:absolute;left:49.6%;top:89.6%;width:30%;transform:translate(-50%,-50%);overflow:visible}
 .ring ellipse{fill:none}
@@ -58,6 +61,12 @@ img{max-width:100%;display:block}
   linear-gradient(90deg,rgba(6,4,12,.92),rgba(6,4,12,.55) 22%,transparent 40%,transparent 60%,rgba(6,4,12,.55) 76%,rgba(6,4,12,.92)),
   linear-gradient(180deg,rgba(6,4,12,.75),transparent 16%,transparent 78%,rgba(6,4,12,.85)),
   radial-gradient(ellipse at 50% 40%,transparent 50%,rgba(0,0,0,.35))}
+/* the new look pours in: a wobbly blob grows from where you clicked, its rim glowing in the new colour */
+.pour{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;visibility:hidden}
+.pour.on{visibility:visible}
+.pour path{stroke-linejoin:round}
+.pour .wash{stroke:none}
+.pour .rim,.pour .rimh,.pour .rimg{fill:none}
 .world.shake{animation:shake .45s linear}
 @keyframes shake{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,3px)}}
 
@@ -115,8 +124,10 @@ img{max-width:100%;display:block}
 .chip.rare{background:linear-gradient(90deg,#1f58c9,var(--rar));color:#fff;border:0}
 .op.swap>*{animation:opIn .45s cubic-bezier(.2,.7,.2,1) both}
 .op.swap>:nth-child(2){animation-delay:.04s}.op.swap>:nth-child(3){animation-delay:.08s}.op.swap>:nth-child(4){animation-delay:.12s}.op.swap>:nth-child(n+5){animation-delay:.16s}
-@keyframes opIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
-.name{margin:0;font:800 min(19.5cqw,11vh,112px)/.86 var(--fd);white-space:nowrap;text-transform:uppercase;letter-spacing:-.01em;color:#fff}
+@keyframes opIn{from{opacity:0;transform:translateX(-24px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.op.swap .name{animation:nameIn .6s cubic-bezier(.16,.9,.2,1) both}   /* the name streaks in, blurred as if moving fast */
+@keyframes nameIn{from{opacity:0;transform:translateX(-80px) scaleX(1.2);filter:blur(14px)}55%{opacity:1;filter:blur(0)}to{opacity:1;transform:none;filter:none}}
+.name{margin:0;transform-origin:0 50%;font:800 min(19.5cqw,11vh,112px)/.86 var(--fd);white-space:nowrap;text-transform:uppercase;letter-spacing:-.01em;color:#fff}
 .role{margin:-4px 0 0;font:700 clamp(17px,1.4vw,21px)/1.2 var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--volt)}
 .bio{margin:0;max-width:34ch;font:500 17px/1.4 var(--fb);color:var(--mute)}
 /* colourway picker, shown for operators that have more than one */
@@ -430,6 +441,9 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
     </svg>
   </div>
   <div class="shade"></div>
+  <svg class="pour" id="pour" aria-hidden="true">
+    <path class="wash"/><path class="rimg" stroke-width="30"/><path class="rimh" stroke-width="12"/><path class="rim" stroke-width="3"/>
+  </svg>
 </div>
 
 <main class="ui" id="ui">
@@ -519,6 +533,6 @@ body.intro .panel,body.intro .dock{transform:translateX(50px)}
 <div class="cover" id="load" aria-hidden="true"><div class="load"><span class="lbl" id="l-mode">Battle royale · Squads</span><h3 id="l-map">Saltwater Flats</h3><div class="bar"><i id="l-bar" style="width:0"></i></div><p id="l-tip">Tip: a stunned enemy can't aim, reload or use abilities for the length of the stun.</p></div></div>
 <div class="cover" id="sum" aria-hidden="true"><div class="sum"><span class="lbl">Match complete</span><h3 id="u-place">Placed #3</h3><dl><div><dt>Stuns</dt><dd id="u-stun">7</dd></div><div><dt>Eliminations</dt><dd id="u-elim">4</dd></div><div><dt>XP earned</dt><dd>+420</dd></div></dl><button class="ready" id="u-go"><span>Back to lobby</span></button></div></div>
 
-<script src="lobby.js?v=25"></script>
+<script src="lobby.js?v=26"></script>
 </body>
 </html>

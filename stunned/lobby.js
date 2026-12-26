@@ -204,14 +204,14 @@ function render(){
   S.party=S.party.slice(0,M.size-1);
   $('#party').innerHTML=`<div class="mate in" title="You"><img src="${look(OP()).img}" alt="You"></div>`+Array.from({length:M.size-1},(_,i)=>S.party[i]?`<button class="mate in" data-kick="${i}" title="${S.party[i]} · click to remove">${S.party[i].slice(0,2)}</button>`:`<button class="mate" data-inv aria-label="Invite a friend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>`).join('');
   if(!Q.on)$('#s-l').textContent=`Party ${S.party.length+1} / ${M.size}`;
-  save();
+  cam();save();
 }
 $('#stats').innerHTML=STATS.map(n=>`<div class="stat">${n}<div class="bar"><i data-w="0" style="width:0"></i></div><b></b></div>`).join('');
 $('#roster').innerHTML=OPS.map(o=>`<button class="op-card" data-op="${o.id}" aria-pressed="false"><div class="face">${o.img?`<img src="${o.img}" alt="">`:`<svg viewBox="0 0 66 72"><use href="#bust"/></svg><svg class="lk"><use href="#lock"/></svg>`}</div><span>${o.n}</span></button>`).join('');
 $('#op-count').textContent=`${OPS.filter(o=>!o.lock).length} / ${OPS.length} unlocked`;
 
 /* ---------------- the stage: one operator at a time ---------------- */
-const stage=$('#stage'),V='25';
+const stage=$('#stage'),V='26';
 stage.classList.add('still');
 stage.insertAdjacentHTML('afterbegin',OPS.filter(o=>o.vid).flatMap(o=>(o.cw||[{}]).map(c=>({key:o.id+(c.id?':'+c.id:''),vid:c.vid||o.vid}))).map(o=>`<div class="actor" data-act="${o.key}"><video muted loop playsinline preload="auto" poster="${o.vid}-poster.jpg?v=${V}" aria-hidden="true"><source src="${o.vid}.mp4?v=${V}" type="video/mp4"><source src="${o.vid}.webm?v=${V}" type="video/webm"></video></div>`).join(''));
 const actor=id=>$(`.actor[data-act="${id}"]`),vidOf=id=>{const a=actor(id);return a&&a.querySelector('video')};
@@ -248,14 +248,73 @@ function syncTurn(v,tries=3){   // seek to the clock (allowing for the seek itse
     if(Math.abs(off)>.04&&tries>1&&v===vidOf(cur()))syncTurn(v,tries-1);
   },{once:true});
 }
-function swapTo(change){   // the new look fades in over the old one, then the old video stops
-  const old=vidOf(cur());
-  if(look(OP()).turn&&old&&old.duration>0){TURN.t=old.currentTime;TURN.at=performance.now()}   // anchor the clock to the turntable leaving
-  change();const now=vidOf(cur());
-  if(now&&look(OP()).turn)syncTurn(now);
-  play(now);place();
-  setTimeout(()=>{if(old&&old!==vidOf(cur()))old.pause()},400);
+/* ---------------- motion ----------------
+   A new operator or colourway pours in: a wobbly blob grows from where you clicked or tapped (or from the operator's chest when
+   picked from the keyboard), its rim glowing in the new colour, and the new turntable shows inside it over the old one. */
+const pourSvg=$('#pour'),[wash,rimg,rimh,rim]=['.wash','.rimg','.rimh','.rim'].map(c=>pourSvg.querySelector(c));
+const POUR=720;
+let PT=null,pourRun=null;
+addEventListener('pointerdown',e=>{PT={x:e.clientX,y:e.clientY,t:performance.now()}},{capture:true,passive:true});
+function pour(oldA,nowA,tint){
+  if(pourRun)pourRun.end();
+  if(reduce||!oldA||!nowA||oldA===nowA)return false;
+  let wr=world.getBoundingClientRect(),ox,oy;
+  const W=wr.width,H=wr.height;
+  if(PT&&performance.now()-PT.t<1500){ox=Math.min(W,Math.max(0,PT.x-wr.left));oy=Math.min(H,Math.max(0,PT.y-wr.top))}
+  else{const sr=stage.getBoundingClientRect();ox=sr.left-wr.left+sr.width*.5;oy=sr.top-wr.top+sr.height*.42}
+  const R=Math.hypot(Math.max(ox,W-ox),Math.max(oy,H-oy))*1.3,ph=[0,0,0,0].map(()=>Math.random()*6.283);
+  pourSvg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  rim.style.stroke=rimh.style.stroke=rimg.style.stroke=tint.hot||tint.volt;wash.style.fill=tint.fill;
+  oldA.classList.add('prev');stage.classList.add('pouring');pourSvg.classList.add('on');
+  const t0=performance.now();let raf=0;
+  const frame=()=>{
+    const t=Math.min(1,(performance.now()-t0)/POUR),r=R*(1-Math.pow(1-t,1.8)),tau=t*POUR/1000,pts=[];
+    for(let i=0;i<96;i++){const a=i/96*6.2832,k=1+.08*Math.sin(3*a+ph[0]+1.4*tau)+.05*Math.sin(5*a+ph[1]-1.9*tau)+.03*Math.sin(9*a+ph[2]+2.6*tau)+.018*Math.sin(15*a+ph[3]);
+      pts.push([ox+Math.cos(a)*r*k,oy+Math.sin(a)*r*k])}
+    wr=world.getBoundingClientRect();
+    const ar=nowA.getBoundingClientRect(),sx=nowA.offsetWidth/ar.width,sy=nowA.offsetHeight/ar.height,dx=wr.left-ar.left,dy=wr.top-ar.top;
+    nowA.style.clipPath=`polygon(${pts.map(([x,y])=>`${((x+dx)*sx).toFixed(1)}px ${((y+dy)*sy).toFixed(1)}px`).join(',')})`;
+    const d='M'+pts.map(([x,y])=>x.toFixed(1)+' '+y.toFixed(1)).join('L')+'Z';
+    for(const el of [wash,rimg,rimh,rim])el.setAttribute('d',d);
+    const fade=t<.7?1:1-(t-.7)/.3;
+    wash.style.opacity=.2*(1-t);rimg.style.opacity=.14*fade;rimh.style.opacity=.32*fade;rim.style.opacity=fade;   // three strokes make the glow
+    if(t<1)raf=requestAnimationFrame(frame);else end();
+  };
+  const end=()=>{cancelAnimationFrame(raf);nowA.style.clipPath='';oldA.classList.remove('prev');stage.classList.remove('pouring');pourSvg.classList.remove('on');pourRun=null};
+  pourRun={end};frame();
+  return true;
 }
+function swapTo(change){
+  const oldA=actor(cur()),old=vidOf(cur());
+  if(look(OP()).turn&&old&&old.duration>0){TURN.t=old.currentTime;TURN.at=performance.now()}   // anchor the clock to the turntable leaving
+  change();const L=look(OP()),now=vidOf(cur());
+  if(now&&L.turn)syncTurn(now);
+  const poured=pour(oldA,actor(cur()),L.tint);
+  play(now);place();
+  setTimeout(()=>$$('.actor:not(.main):not(.prev) video').forEach(v=>v.pause()),(poured?POUR:300)+100);   // stop the looks no longer seen
+}
+
+/* The camera: on the Assets tab it moves in on what you're dressing (the face for eyewear and emotes, the body for the outfit, the
+   feet for kicks) and pulls back out for everything else. Each shot is the point in the video frame to aim at, the zoom, and how far
+   down the screen that point sits; across, it is centred between the operator column and the panel. */
+const SHOT={eyewear:[.495,.2,2.3,.4],emote:[.495,.2,2.3,.4],suit:[.5,.43,1.55,.5],kicks:[.5,.84,1.7,.68]};
+const wide=matchMedia('(min-width:1101px)');
+function cam(snap){
+  const c=S.tab==='drip'&&SHOT[S.slot],st=stage.style;
+  if(snap)stage.classList.add('nocam');
+  if(!c){st.setProperty('--s','1');st.setProperty('--tx','0px');st.setProperty('--ty','0px')}
+  else{
+    const [u,v,s,fy]=c,W=stage.offsetWidth,H=stage.offsetHeight,ww=world.clientWidth,wh=world.clientHeight;
+    let X=ww/2;
+    if(wide.matches){const a=$('.op').getBoundingClientRect(),b=panel.getBoundingClientRect();if(a.width&&b.width)X=(a.right+b.left)/2-world.getBoundingClientRect().left}
+    st.setProperty('--s',String(s));
+    st.setProperty('--tx',(X-(ww-W)/2-s*u*W).toFixed(1)+'px');
+    st.setProperty('--ty',(fy*wh-stage.offsetTop-s*v*H).toFixed(1)+'px');
+  }
+  if(snap)requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('nocam')));
+}
+addEventListener('resize',()=>cam(true));
+
 function pickOp(id){
   if(id===S.op){sfx.sel();return}
   swapTo(()=>{S.op=id});showOp(true);render();sfx.sel();zap(.06,.3);
